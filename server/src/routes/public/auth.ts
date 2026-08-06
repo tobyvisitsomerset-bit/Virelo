@@ -1,10 +1,10 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { getUserById, updateLastLogin, verifyCredentials } from '../../services/userService.js';
 import { clearSessionCookie, getSessionToken, setSessionCookie, signSession, verifySession } from '../../middleware/session.js';
 import { getSessionById, isSessionExpired } from '../../services/supportSessionService.js';
 import { getTenantById } from '../../services/tenantService.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.post('/login', async (req, res) => {
   const { email, password } = req.body || {};

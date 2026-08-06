@@ -8,6 +8,17 @@ import { onboardingProgress } from '../db/schema.js';
 
 const INVITATION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
+// users.email is globally unique (one identity per platform, not scoped to
+// a tenant — see db/schema.ts). Thrown instead of letting the insert hit
+// the DB constraint directly, so callers get a clear, catchable error
+// instead of a raw Postgres unique-violation exception.
+export class EmailInUseError extends Error {
+  constructor(public readonly email: string) {
+    super(`An account with the email ${email} already exists`);
+    this.name = 'EmailInUseError';
+  }
+}
+
 export type NewUserInvitationParams = {
   tenantId: string;
   email: string;
@@ -23,6 +34,9 @@ export type NewUserInvitationParams = {
 // need this alongside other inserts (e.g. tenant creation) stay atomic.
 export async function createUserInvitation(executor: Executor, params: NewUserInvitationParams) {
   const normalizedEmail = params.email.trim().toLowerCase();
+
+  const [existing] = await executor.select({ id: users.id }).from(users).where(eq(users.email, normalizedEmail));
+  if (existing) throw new EmailInUseError(normalizedEmail);
 
   const [user] = await executor
     .insert(users)

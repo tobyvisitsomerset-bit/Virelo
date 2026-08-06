@@ -145,6 +145,7 @@ export const api = {
     request<{ ok: true }>(`/platform/access-requests/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) }),
 
   listTenants: () => request<{ tenants: Tenant[] }>('/platform/tenants'),
+  deleteTenant: (id: string) => request<{ ok: true }>(`/platform/tenants/${id}`, { method: 'DELETE' }),
 
   listSubscriptionPlans: () => request<{ plans: SubscriptionPlan[] }>('/platform/subscription-plans'),
   assignPlan: (tenantId: string, planId: string) =>

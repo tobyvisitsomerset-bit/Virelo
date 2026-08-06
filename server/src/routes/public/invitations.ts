@@ -1,8 +1,8 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { acceptInvitation, verifyInvitation } from '../../services/invitationService.js';
 import { setSessionCookie, signSession } from '../../middleware/session.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/:token/verify', async (req, res) => {
   const preview = await verifyInvitation(req.params.token);

@@ -17,14 +17,22 @@ export default function Tenants() {
   const [error, setError] = useState<string | null>(null);
   const [entering, setEntering] = useState(false);
   const [assigningId, setAssigningId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletingBusy, setDeletingBusy] = useState<string | null>(null);
 
-  useEffect(() => {
-    Promise.all([api.listTenants(), api.listSubscriptionPlans()])
+  function load() {
+    setLoading(true);
+    return Promise.all([api.listTenants(), api.listSubscriptionPlans()])
       .then(([tenantsResult, plansResult]) => {
         setTenants(tenantsResult.tenants);
         setPlans(plansResult.plans);
       })
       .finally(() => setLoading(false));
+  }
+
+  useEffect(() => {
+    load();
   }, []);
 
   async function handleEnterSupportMode(tenantId: string) {
@@ -59,6 +67,21 @@ export default function Tenants() {
     }
   }
 
+  async function handleDelete(tenant: Tenant) {
+    setDeletingBusy(tenant.id);
+    setError(null);
+    try {
+      await api.deleteTenant(tenant.id);
+      setDeletingId(null);
+      setDeleteConfirmText('');
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete tenant');
+    } finally {
+      setDeletingBusy(null);
+    }
+  }
+
   return (
     <div className="p-8">
       <h1 className="text-2xl font-bold tracking-tight text-ink-900">Tenants</h1>
@@ -67,7 +90,7 @@ export default function Tenants() {
       {error && <p className="mt-4 text-sm text-brand-600">{error}</p>}
 
       <div className="mt-6 overflow-x-auto rounded-2xl border border-ink-100 bg-white shadow-card">
-        <table className="w-full min-w-[900px] text-left text-sm">
+        <table className="w-full min-w-[1040px] text-left text-sm">
           <thead>
             <tr className="border-b border-ink-100 text-ink-500">
               <th className="px-5 py-3 font-medium">Business</th>
@@ -77,19 +100,20 @@ export default function Tenants() {
               <th className="px-5 py-3 font-medium">Created</th>
               <th className="px-5 py-3 font-medium">Plan</th>
               <th className="px-5 py-3 font-medium">Actions</th>
+              <th className="px-5 py-3 font-medium">Delete</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ink-100">
             {loading && (
               <tr>
-                <td colSpan={7} className="px-5 py-8 text-center text-ink-400">
+                <td colSpan={8} className="px-5 py-8 text-center text-ink-400">
                   Loading…
                 </td>
               </tr>
             )}
             {!loading && tenants.length === 0 && (
               <tr>
-                <td colSpan={7} className="px-5 py-8 text-center text-ink-400">
+                <td colSpan={8} className="px-5 py-8 text-center text-ink-400">
                   No tenants yet — approve an access request to create one.
                 </td>
               </tr>
@@ -158,6 +182,57 @@ export default function Tenants() {
                       className="!px-3 !py-1.5 !text-xs"
                     >
                       Enter Support Mode
+                    </Button>
+                  )}
+                </td>
+                <td className="px-5 py-4">
+                  {deletingId === t.id ? (
+                    <div className="flex flex-col gap-2">
+                      <p className="w-56 text-xs text-ink-500">
+                        This permanently deletes <span className="font-medium text-ink-700">{t.name}</span> and all its
+                        users, invitations, and history. Type <span className="font-mono font-medium">{t.slug}</span> to
+                        confirm.
+                      </p>
+                      <input
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder={t.slug}
+                        className="w-56 rounded-lg border border-ink-200 px-2.5 py-1.5 text-xs"
+                      />
+                      <div className="flex gap-2">
+                        <Button
+                          size="md"
+                          disabled={deleteConfirmText !== t.slug || deletingBusy === t.id}
+                          onClick={() => handleDelete(t)}
+                          className="!bg-red-600 !px-3 !py-1.5 !text-xs hover:!bg-red-700"
+                        >
+                          {deletingBusy === t.id ? 'Deleting…' : 'Confirm delete'}
+                        </Button>
+                        <Button
+                          size="md"
+                          variant="ghost"
+                          onClick={() => {
+                            setDeletingId(null);
+                            setDeleteConfirmText('');
+                          }}
+                          className="!px-3 !py-1.5 !text-xs"
+                        >
+                          Cancel
+                        </Button>
+                      </div>
+                    </div>
+                  ) : (
+                    <Button
+                      size="md"
+                      variant="ghost"
+                      onClick={() => {
+                        setDeletingId(t.id);
+                        setDeleteConfirmText('');
+                        setError(null);
+                      }}
+                      className="!px-3 !py-1.5 !text-xs !text-red-600 hover:!bg-red-50"
+                    >
+                      Delete
                     </Button>
                   )}
                 </td>

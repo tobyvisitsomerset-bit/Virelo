@@ -1,7 +1,7 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { listPlans } from '../../services/subscriptionService.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (_req, res) => {
   const plans = await listPlans();

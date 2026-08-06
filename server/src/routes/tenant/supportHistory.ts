@@ -1,8 +1,8 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { listSupportSessionsForTenant } from '../../services/supportSessionService.js';
 import { listSupportSessionActivity } from '../../services/activityLogService.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (req, res) => {
   const sessions = await listSupportSessionsForTenant(req.tenantId!);

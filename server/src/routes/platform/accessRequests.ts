@@ -1,14 +1,15 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import {
   getAccessRequestById,
   listAccessRequests,
   rejectAccessRequest,
 } from '../../services/accessRequestService.js';
 import { createTenantFromAccessRequest } from '../../services/tenantService.js';
+import { EmailInUseError } from '../../services/invitationService.js';
 import { sendEmail } from '../../services/emailService.js';
 import { config } from '../../config.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (req, res) => {
   const status = typeof req.query.status === 'string' ? req.query.status : undefined;
@@ -26,7 +27,16 @@ router.get('/:id', async (req, res) => {
 });
 
 router.post('/:id/approve', async (req, res) => {
-  const result = await createTenantFromAccessRequest(req.params.id, req.user!.id);
+  let result;
+  try {
+    result = await createTenantFromAccessRequest(req.params.id, req.user!.id);
+  } catch (err) {
+    if (err instanceof EmailInUseError) {
+      res.status(409).json({ error: `${err.email} already has an account on Virelo — delete or rename that account before approving this request` });
+      return;
+    }
+    throw err;
+  }
   if (!result) {
     res.status(409).json({ error: 'This request is no longer pending' });
     return;
@@ -35,8 +45,8 @@ router.post('/:id/approve', async (req, res) => {
   const inviteLink = `${config.appUrl}/invite/${result.rawToken}`;
   await sendEmail({
     to: result.user.email,
-    subject: `You're invited to set up ${result.tenant.name} on Virelo`,
-    bodyText: `Hi ${result.user.name},\n\nYour organisation "${result.tenant.name}" has been approved on Virelo. Activate your administrator account here:\n\n${inviteLink}\n\nThis link expires in 7 days.`,
+    subject: `Welcome to Virelo — ${result.tenant.name} has been approved`,
+    bodyText: `Hi ${result.user.name},\n\nGreat news — your request for "${result.tenant.name}" has been reviewed and approved. Welcome to Virelo!\n\nActivate your administrator account to get started:\n\n${inviteLink}\n\nThis link expires in 7 days.\n\n— The Virelo team`,
     templateKey: 'tenant_admin_invitation',
     relatedEntityType: 'invitation',
     relatedEntityId: result.invitation.id,

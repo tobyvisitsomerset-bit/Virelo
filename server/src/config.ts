@@ -10,6 +10,10 @@ export const config = {
   platformOwnerEmail: process.env.PLATFORM_OWNER_EMAIL,
   platformOwnerBootstrapPassword: process.env.PLATFORM_OWNER_BOOTSTRAP_PASSWORD,
   resendApiKey: process.env.RESEND_API_KEY,
+  // Resend's shared sandbox sender — works with no domain verification, but
+  // can only deliver to the email address the Resend account was signed up
+  // with until a real domain is verified. Override once a domain is ready.
+  resendFromEmail: process.env.RESEND_FROM_EMAIL || 'Virelo <onboarding@resend.dev>',
   // Where the client app is reachable from a browser — used to build links
   // in emails (invitations, etc). In production the client is served from
   // this same process, so this is just this service's own public URL.

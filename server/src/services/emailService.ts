@@ -1,5 +1,6 @@
 import { db } from '../db/client.js';
 import { emails } from '../db/schema.js';
+import { config } from '../config.js';
 
 export type SendEmailInput = {
   to: string;
@@ -10,13 +11,45 @@ export type SendEmailInput = {
   relatedEntityId?: string;
 };
 
-// No real provider wired up yet (see config.resendApiKey — unset for now).
-// Every "send" logs to the console and persists a row in `emails` so the
-// content (including invite links, during development) is inspectable
-// without an inbox. Swapping in a real provider later only touches this
-// function — every call site stays the same.
+async function sendViaResend(input: SendEmailInput): Promise<{ ok: boolean; error?: string }> {
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${config.resendApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from: config.resendFromEmail,
+      to: input.to,
+      subject: input.subject,
+      text: input.bodyText,
+    }),
+  });
+  if (!res.ok) {
+    const body = await res.text().catch(() => '');
+    return { ok: false, error: `Resend ${res.status}: ${body}` };
+  }
+  return { ok: true };
+}
+
+// Sends through Resend when RESEND_API_KEY is configured; otherwise falls
+// back to logging + persisting only, so local dev never needs real
+// credentials. Either way every send is recorded in `emails` — a delivery
+// failure degrades to a logged `failed` row rather than breaking whatever
+// action triggered the email (e.g. approving an access request should
+// still succeed even if the invite email bounces).
 export async function sendEmail(input: SendEmailInput): Promise<void> {
   console.log(`[email] to=${input.to} subject="${input.subject}"\n${input.bodyText}`);
+
+  let status: 'sent' | 'failed' = 'sent';
+  if (config.resendApiKey) {
+    const result = await sendViaResend(input);
+    if (!result.ok) {
+      console.error(`[email] Resend delivery failed: ${result.error}`);
+      status = 'failed';
+    }
+  }
+
   await db.insert(emails).values({
     toEmail: input.to,
     subject: input.subject,
@@ -24,7 +57,7 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
     templateKey: input.templateKey,
     relatedEntityType: input.relatedEntityType,
     relatedEntityId: input.relatedEntityId,
-    status: 'sent',
-    sentAt: new Date(),
+    status,
+    sentAt: status === 'sent' ? new Date() : null,
   });
 }

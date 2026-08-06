@@ -30,6 +30,20 @@ export async function updateTenantProfile(tenantId: string, update: TenantProfil
   return row ?? null;
 }
 
+// Hard delete — every tenant-scoped table (users, invitations,
+// integrations, tenant_modules, tenant_subscriptions, onboarding_progress,
+// support_sessions, activity_logs) has an ON DELETE CASCADE FK to
+// tenants.id (see db/schema.ts), so removing the tenant row removes all of
+// it in one statement. The originating access_requests row is kept
+// (createdTenantId just goes null via ON DELETE SET NULL) so the request
+// history survives even after the tenant it produced is deleted — useful
+// since deleting a tenant is exactly how you free up its slug/user emails
+// to submit and approve a fresh request for the same business again.
+export async function deleteTenant(tenantId: string): Promise<boolean> {
+  const [row] = await db.delete(tenants).where(eq(tenants.id, tenantId)).returning();
+  return Boolean(row);
+}
+
 // The core of the approval flow: turns a pending access request into a
 // tenant, its first Tenant Admin (invited, not yet activated), and an
 // onboarding_progress row — all in one transaction so a partial failure

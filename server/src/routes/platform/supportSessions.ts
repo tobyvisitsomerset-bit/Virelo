@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import {
   enterSupportSession,
   endSupportSession,
@@ -8,7 +8,7 @@ import { listSupportSessionActivity, logActivity } from '../../services/activity
 import { getTenantById } from '../../services/tenantService.js';
 import { setSessionCookie, signSession } from '../../middleware/session.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (_req, res) => {
   const sessions = await listAllSupportSessions();

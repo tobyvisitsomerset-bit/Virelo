@@ -1,11 +1,11 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { completeOnboardingStep, getOnboardingProgress, type OnboardingStep } from '../../services/onboardingService.js';
 import { logActivity } from '../../services/activityLogService.js';
 import { requireRole } from '../../middleware/requireRole.js';
 
 const VALID_STEPS: OnboardingStep[] = ['profile', 'team', 'integrations', 'modules', 'setup'];
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (req, res) => {
   const result = await getOnboardingProgress(req.tenantId!);

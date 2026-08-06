@@ -1,9 +1,9 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { getTenantById, updateTenantProfile } from '../../services/tenantService.js';
 import { logActivity } from '../../services/activityLogService.js';
 import { requireRole } from '../../middleware/requireRole.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (req, res) => {
   const tenant = await getTenantById(req.tenantId!);

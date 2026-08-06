@@ -1,14 +1,14 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { db } from '../../db/client.js';
-import { getUserByEmail, listUsersByTenant } from '../../services/userService.js';
-import { createUserInvitation } from '../../services/invitationService.js';
+import { listUsersByTenant } from '../../services/userService.js';
+import { createUserInvitation, EmailInUseError } from '../../services/invitationService.js';
 import { getTenantById } from '../../services/tenantService.js';
 import { sendEmail } from '../../services/emailService.js';
 import { logActivity } from '../../services/activityLogService.js';
 import { requireRole } from '../../middleware/requireRole.js';
 import { config } from '../../config.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (req, res) => {
   const users = await listUsersByTenant(req.tenantId!);
@@ -26,20 +26,24 @@ router.post('/invite', requireRole('tenant_admin', 'platform_owner'), async (req
   }
   const invitedRole = role === 'tenant_admin' ? 'tenant_admin' : 'tenant_user';
 
-  const existing = await getUserByEmail(email);
-  if (existing) {
-    res.status(409).json({ error: 'An account with that email already exists' });
-    return;
-  }
-
   const tenant = await getTenantById(req.tenantId!);
-  const { user, invitation, rawToken } = await createUserInvitation(db, {
-    tenantId: req.tenantId!,
-    email,
-    name,
-    role: invitedRole,
-    invitedBy: req.user!.id,
-  });
+  let invited;
+  try {
+    invited = await createUserInvitation(db, {
+      tenantId: req.tenantId!,
+      email,
+      name,
+      role: invitedRole,
+      invitedBy: req.user!.id,
+    });
+  } catch (err) {
+    if (err instanceof EmailInUseError) {
+      res.status(409).json({ error: 'An account with that email already exists' });
+      return;
+    }
+    throw err;
+  }
+  const { user, invitation, rawToken } = invited;
 
   const inviteLink = `${config.appUrl}/invite/${rawToken}`;
   await sendEmail({

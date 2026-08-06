@@ -1,7 +1,7 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { submitAccessRequest } from '../../services/accessRequestService.js';
 
-const router = Router();
+const router = asyncRouter();
 
 router.post('/', async (req, res) => {
   const { companyName, contactName, email, website, phone, industry, employeeCount, reason } = req.body || {};

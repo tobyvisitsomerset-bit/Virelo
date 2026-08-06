@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { asyncRouter } from '../../utils/asyncRouter.js';
 import { connectIntegration, disconnectIntegration, listIntegrationsForTenant } from '../../services/integrationService.js';
 import { INTEGRATION_PROVIDERS, type IntegrationProviderKey } from '../../constants/integrationProviders.js';
 import { logActivity } from '../../services/activityLogService.js';
@@ -6,7 +6,7 @@ import { requireRole } from '../../middleware/requireRole.js';
 
 const VALID_PROVIDERS = new Set(INTEGRATION_PROVIDERS.map((p) => p.key));
 
-const router = Router();
+const router = asyncRouter();
 
 router.get('/', async (req, res) => {
   const integrations = await listIntegrationsForTenant(req.tenantId!);
