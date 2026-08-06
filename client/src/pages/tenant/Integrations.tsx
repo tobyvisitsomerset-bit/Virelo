@@ -5,6 +5,7 @@ import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { Button } from '../../components/Button.tsx';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { MOCK_INTEGRATION_DATA } from '../../content/mockIntegrationData.ts';
+import { groupByCategory } from '../../lib/integrationCategories.ts';
 
 const ERROR_MESSAGES: Record<string, string> = {
   access_denied: 'You cancelled the authorization — nothing was connected.',
@@ -12,18 +13,6 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing_code: 'The provider did not return an authorization code. Please try again.',
   unsupported_provider: 'That provider is not connectable yet.',
 };
-
-const CATEGORY_ORDER = ['Marketing & Website', 'Social Media', 'Email Marketing', 'CRM & Sales', 'Ecommerce', 'Productivity', 'Bookings', 'Accounting'];
-
-function groupByCategory(integrations: IntegrationStatus[]): [string, IntegrationStatus[]][] {
-  const groups = new Map<string, IntegrationStatus[]>();
-  for (const integration of integrations) {
-    const list = groups.get(integration.category) ?? [];
-    list.push(integration);
-    groups.set(integration.category, list);
-  }
-  return CATEGORY_ORDER.filter((category) => groups.has(category)).map((category) => [category, groups.get(category)!]);
-}
 
 export default function Integrations() {
   const [searchParams, setSearchParams] = useSearchParams();

@@ -1,20 +1,25 @@
 import { useEffect, useState } from 'react';
-import { api, type Tenant } from '../../lib/api.ts';
+import { Link } from 'react-router-dom';
+import { api, type IntegrationStatus, type Tenant } from '../../lib/api.ts';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
+import { BrandIcon } from '../../components/BrandIcon.tsx';
+import { groupByCategory } from '../../lib/integrationCategories.ts';
+import { MOCK_INTEGRATION_DATA } from '../../content/mockIntegrationData.ts';
 import { useAuth } from '../../lib/auth.tsx';
 
 export default function Overview() {
   const { user } = useAuth();
   const [tenant, setTenant] = useState<Tenant | null>(null);
   const [userCount, setUserCount] = useState(0);
+  const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api
-      .tenantOverview()
-      .then((result) => {
-        setTenant(result.tenant);
-        setUserCount(result.userCount);
+    Promise.all([api.tenantOverview(), api.tenantIntegrations()])
+      .then(([overview, integrationsResult]) => {
+        setTenant(overview.tenant);
+        setUserCount(overview.userCount);
+        setIntegrations(integrationsResult.integrations);
       })
       .finally(() => setLoading(false));
   }, []);
@@ -22,6 +27,9 @@ export default function Overview() {
   if (loading) {
     return <div className="p-8 text-ink-400">Loading…</div>;
   }
+
+  const connected = integrations.filter((integration) => integration.status === 'connected');
+  const connectedByCategory = groupByCategory(connected);
 
   return (
     <div className="p-8">
@@ -48,9 +56,54 @@ export default function Overview() {
         </div>
       </div>
 
+      {/* Dynamic — a category only appears once at least one of its
+          integrations is connected, so nobody sees empty sections for
+          platforms they haven't set up. */}
+      {connectedByCategory.length > 0 && (
+        <div className="mt-8 flex flex-col gap-8">
+          {connectedByCategory.map(([category, items]) => (
+            <div key={category}>
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-400">{category}</h2>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {items.map((integration) => (
+                  <div key={integration.provider} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+                    <div className="flex items-center gap-3">
+                      <BrandIcon name={integration.name} slug={integration.iconSlug} />
+                      <div>
+                        <p className="text-sm font-semibold text-ink-900">{integration.name}</p>
+                        {integration.accountLabel && <p className="text-xs text-ink-400">{integration.accountLabel}</p>}
+                      </div>
+                    </div>
+                    {MOCK_INTEGRATION_DATA[integration.provider] && (
+                      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-ink-100 pt-4">
+                        {MOCK_INTEGRATION_DATA[integration.provider].map((stat) => (
+                          <div key={stat.label}>
+                            <p className="text-sm font-bold text-ink-900">{stat.value}</p>
+                            <p className="text-[10px] text-ink-500">{stat.label}</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
       <div className="mt-8 rounded-2xl border border-dashed border-ink-200 bg-white p-8 text-center">
-        <p className="text-sm font-medium text-ink-700">More modules are on the way</p>
-        <p className="mt-1 text-sm text-ink-400">Integrations, analytics, and business modules will appear here as they become available.</p>
+        <p className="text-sm font-medium text-ink-700">
+          {connected.length > 0 ? 'More modules are on the way' : 'Connect your first service to see it here'}
+        </p>
+        <p className="mt-1 text-sm text-ink-400">
+          {connected.length > 0
+            ? 'Full analytics, CRM, and reporting modules will appear here as they become available.'
+            : 'Once you connect an integration, its category will show up right here on Overview.'}
+        </p>
+        <Link to="/tenant/integrations" className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700">
+          Go to Integrations →
+        </Link>
       </div>
     </div>
   );
