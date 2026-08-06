@@ -4,6 +4,7 @@ import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { Button } from '../../components/Button.tsx';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
+import { MOCK_INTEGRATION_DATA } from '../../content/mockIntegrationData.ts';
 
 const ERROR_MESSAGES: Record<string, string> = {
   access_denied: 'You cancelled the authorization — nothing was connected.',
@@ -158,6 +159,22 @@ export default function Integrations() {
 
                     {testResult && testResult.provider === integration.provider && (
                       <p className={`mt-3 text-xs ${testResult.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testResult.message}</p>
+                    )}
+
+                    {connected && MOCK_INTEGRATION_DATA[integration.provider] && (
+                      <div className="mt-4 rounded-xl border border-dashed border-ink-200 bg-ink-50 p-4">
+                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">
+                          Sample preview — not live data
+                        </p>
+                        <div className="mt-2 grid grid-cols-3 gap-3">
+                          {MOCK_INTEGRATION_DATA[integration.provider].map((stat) => (
+                            <div key={stat.label}>
+                              <p className="text-base font-bold text-ink-900">{stat.value}</p>
+                              <p className="text-[11px] text-ink-500">{stat.label}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
                     )}
                   </div>
                 );
