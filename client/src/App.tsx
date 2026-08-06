@@ -25,6 +25,7 @@ import Onboarding from './pages/tenant/Onboarding.tsx';
 import TenantActivityLogs from './pages/tenant/ActivityLogs.tsx';
 import SupportHistory from './pages/tenant/SupportHistory.tsx';
 import Integrations from './pages/tenant/Integrations.tsx';
+import IntegrationDetail from './pages/tenant/IntegrationDetail.tsx';
 import Modules from './pages/tenant/Modules.tsx';
 import Billing from './pages/tenant/Billing.tsx';
 
@@ -61,6 +62,7 @@ export default function App() {
           <Route path="onboarding" element={<Onboarding />} />
           <Route path="users" element={<UserManagement />} />
           <Route path="integrations" element={<Integrations />} />
+          <Route path="integrations/:provider" element={<IntegrationDetail />} />
           <Route path="modules" element={<Modules />} />
           <Route path="activity-logs" element={<TenantActivityLogs />} />
           <Route path="support-history" element={<SupportHistory />} />

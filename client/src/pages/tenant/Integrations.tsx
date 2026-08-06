@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { Button } from '../../components/Button.tsx';
@@ -163,6 +163,9 @@ export default function Integrations() {
                             </div>
                           ))}
                         </div>
+                        <Link to={`/tenant/integrations/${integration.provider}`} className="mt-3 inline-block text-xs font-medium text-brand-600 hover:text-brand-700">
+                          View details →
+                        </Link>
                       </div>
                     )}
                   </div>

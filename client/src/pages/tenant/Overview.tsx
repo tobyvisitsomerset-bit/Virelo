@@ -66,7 +66,11 @@ export default function Overview() {
               <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-400">{category}</h2>
               <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {items.map((integration) => (
-                  <div key={integration.provider} className="rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+                  <Link
+                    key={integration.provider}
+                    to={`/tenant/integrations/${integration.provider}`}
+                    className="block rounded-2xl border border-ink-100 bg-white p-5 shadow-card transition-shadow hover:shadow-lg"
+                  >
                     <div className="flex items-center gap-3">
                       <BrandIcon name={integration.name} slug={integration.iconSlug} />
                       <div>
@@ -84,7 +88,8 @@ export default function Overview() {
                         ))}
                       </div>
                     )}
-                  </div>
+                    <p className="mt-3 text-xs font-medium text-brand-600">View details →</p>
+                  </Link>
                 ))}
               </div>
             </div>

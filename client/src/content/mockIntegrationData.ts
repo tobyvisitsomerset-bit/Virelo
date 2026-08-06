@@ -1,8 +1,10 @@
 // Presentational only — illustrates what a connected integration would
 // eventually surface once the corresponding module is built. Not stored
 // anywhere, not fetched from any API; keyed by provider so it only shows
-// up next to the 3-4 providers being demoed with a mock-connected state.
+// up next to the providers being demoed with a mock-connected state.
 export type MockStat = { label: string; value: string };
+export type MockTrendPoint = { date: string; value: number };
+export type MockDetailRow = { primary: string; secondary: string; value: string };
 
 export const MOCK_INTEGRATION_DATA: Record<string, MockStat[]> = {
   facebook: [
@@ -25,4 +27,64 @@ export const MOCK_INTEGRATION_DATA: Record<string, MockStat[]> = {
     { label: 'Impressions (28 days)', value: '142,300' },
     { label: 'Avg. position', value: '12.4' },
   ],
+};
+
+function trend(base: number, swing: number, days = 14): MockTrendPoint[] {
+  const points: MockTrendPoint[] = [];
+  const today = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const date = new Date(today);
+    date.setDate(date.getDate() - i);
+    // Deterministic pseudo-variation so the chart looks organic without
+    // being random on every render.
+    const wave = Math.sin(i * 0.9) * swing + Math.cos(i * 0.4) * (swing / 2);
+    points.push({ date: date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }), value: Math.max(0, Math.round(base + wave)) });
+  }
+  return points;
+}
+
+export const MOCK_TREND_DATA: Record<string, { label: string; points: MockTrendPoint[] }> = {
+  facebook: { label: 'Page engagements per day', points: trend(140, 40) },
+  instagram: { label: 'Followers gained per day', points: trend(28, 12) },
+  mailchimp: { label: 'Email opens per day', points: trend(180, 60) },
+  searchconsole: { label: 'Clicks per day', points: trend(320, 90) },
+};
+
+export const MOCK_DETAIL_ROWS: Record<string, { title: string; columns: [string, string, string]; rows: MockDetailRow[] }> = {
+  facebook: {
+    title: 'Top posts',
+    columns: ['Post', 'Published', 'Reach'],
+    rows: [
+      { primary: '"5 hidden gems near you"', secondary: '3 days ago', value: '4,820' },
+      { primary: '"Behind the scenes at our shop"', secondary: '6 days ago', value: '3,110' },
+      { primary: '"Weekend opening hours"', secondary: '9 days ago', value: '2,450' },
+    ],
+  },
+  instagram: {
+    title: 'Top posts',
+    columns: ['Post', 'Published', 'Likes'],
+    rows: [
+      { primary: 'Reel: "A day in the life"', secondary: '2 days ago', value: '1,204' },
+      { primary: 'Carousel: "New arrivals"', secondary: '5 days ago', value: '892' },
+      { primary: 'Photo: "Team spotlight"', secondary: '8 days ago', value: '640' },
+    ],
+  },
+  mailchimp: {
+    title: 'Recent campaigns',
+    columns: ['Campaign', 'Sent', 'Open rate'],
+    rows: [
+      { primary: 'August newsletter', secondary: '4 days ago', value: '38%' },
+      { primary: 'New product announcement', secondary: '2 weeks ago', value: '31%' },
+      { primary: 'Summer sale', secondary: '3 weeks ago', value: '34%' },
+    ],
+  },
+  searchconsole: {
+    title: 'Top search queries',
+    columns: ['Query', 'Impressions', 'Clicks'],
+    rows: [
+      { primary: '"test business near me"', secondary: '12,400', value: '890' },
+      { primary: '"test business reviews"', secondary: '8,120', value: '512' },
+      { primary: '"test business opening hours"', secondary: '5,980', value: '340' },
+    ],
+  },
 };
