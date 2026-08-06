@@ -5,7 +5,7 @@ import { BrandIcon } from '../components/BrandIcon.tsx';
 import { SupportModeBanner } from '../components/SupportModeBanner.tsx';
 import { HomeIcon, TaskIcon, UsersIcon, PlugIcon, GridIcon, ActivityIcon, LifeBuoyIcon, CreditCardIcon, GearIcon, ChevronRightIcon } from '../components/icons.tsx';
 import { useAuth } from '../lib/auth.tsx';
-import { api, type IntegrationStatus } from '../lib/api.ts';
+import { api, type IntegrationStatus, type Tenant } from '../lib/api.ts';
 import { groupByCategory } from '../lib/integrationCategories.ts';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };
@@ -15,6 +15,7 @@ export function TenantLayout() {
   const { user, supportSession, logout } = useAuth();
   const navigate = useNavigate();
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
+  const [tenant, setTenant] = useState<Tenant | null>(null);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ general: true, manage: true, activity: true, account: true });
 
   // A platform_owner only ever reaches this layout while in an active
@@ -24,6 +25,7 @@ export function TenantLayout() {
 
   useEffect(() => {
     api.tenantIntegrations().then((result) => setIntegrations(result.integrations));
+    api.tenantOverview().then((result) => setTenant(result.tenant));
   }, []);
 
   function toggleGroup(key: string) {
@@ -40,7 +42,7 @@ export function TenantLayout() {
   const groups: NavGroup[] = [
     {
       key: 'general',
-      label: 'Your business',
+      label: tenant?.name ?? 'Your business',
       items: [
         { to: '/tenant', label: 'Overview', icon: <HomeIcon />, end: true },
         { to: '/tenant/onboarding', label: 'Onboarding', icon: <TaskIcon /> },
@@ -99,10 +101,10 @@ export function TenantLayout() {
                 <button
                   type="button"
                   onClick={() => toggleGroup(group.key)}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-500 hover:text-ink-300"
+                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white hover:text-white/80"
                 >
-                  {group.label}
-                  <ChevronRightIcon className={`transition-transform ${expanded[group.key] !== false ? 'rotate-90' : ''}`} />
+                  <span className="truncate">{group.label}</span>
+                  <ChevronRightIcon className={`shrink-0 transition-transform ${expanded[group.key] !== false ? 'rotate-90' : ''}`} />
                 </button>
                 {expanded[group.key] !== false && (
                   <div className="mt-1 space-y-1">
@@ -112,8 +114,8 @@ export function TenantLayout() {
                         to={item.to}
                         end={item.end}
                         className={({ isActive }) =>
-                          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
-                            isActive ? 'bg-brand-500 text-white' : 'text-ink-300 hover:bg-ink-800 hover:text-white'
+                          `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white transition-colors ${
+                            isActive ? 'bg-brand-500' : 'hover:bg-ink-800'
                           }`
                         }
                       >
@@ -127,10 +129,10 @@ export function TenantLayout() {
             ))}
           </nav>
           <div className="border-t border-ink-800 p-4">
-            <p className="truncate text-xs text-ink-400">{user?.email}</p>
-            <p className="text-[11px] capitalize text-ink-500">{user?.role.replace('_', ' ')}</p>
+            <p className="truncate text-xs text-white">{user?.email}</p>
+            <p className="text-[11px] capitalize text-white/70">{user?.role.replace('_', ' ')}</p>
             {!supportSession && (
-              <button type="button" onClick={handleLogout} className="mt-2 text-xs font-medium text-ink-300 hover:text-white">
+              <button type="button" onClick={handleLogout} className="mt-2 text-xs font-medium text-white hover:text-white/70">
                 Log out
               </button>
             )}
