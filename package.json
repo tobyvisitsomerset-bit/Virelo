@@ -1,0 +1,13 @@
+{
+  "name": "virelo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Virelo — multi-tenant business operations SaaS platform (single-service production build: Express serves the pre-built React client and the compiled TypeScript server)",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "build": "npm install --prefix client && npm run build --prefix client && npm install --prefix server && npm run build --prefix server",
+    "start": "node server/dist/index.js"
+  }
+}

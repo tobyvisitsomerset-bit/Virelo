@@ -1,0 +1,319 @@
+import { sql } from 'drizzle-orm';
+import {
+  pgTable,
+  pgEnum,
+  uuid,
+  text,
+  boolean,
+  integer,
+  jsonb,
+  bigserial,
+  timestamp,
+  index,
+  uniqueIndex,
+  check,
+  type AnyPgColumn,
+} from 'drizzle-orm/pg-core';
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+export const userRoleEnum = pgEnum('user_role', ['platform_owner', 'tenant_admin', 'tenant_user']);
+export const userStatusEnum = pgEnum('user_status', ['invited', 'active', 'suspended']);
+export const tenantStatusEnum = pgEnum('tenant_status', ['pending_setup', 'active', 'suspended']);
+export const requestStatusEnum = pgEnum('request_status', ['pending', 'approved', 'rejected']);
+export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'expired', 'revoked']);
+export const supportSessionStatusEnum = pgEnum('support_session_status', ['active', 'ended']);
+export const integrationStatusEnum = pgEnum('integration_status', ['not_connected', 'connected', 'error', 'disabled']);
+export const emailStatusEnum = pgEnum('email_status', ['sent', 'failed', 'pending']);
+export const moduleCatalogStatusEnum = pgEnum('module_catalog_status', ['planned', 'available']);
+export const subscriptionStatusEnum = pgEnum('subscription_status', ['trialing', 'active', 'past_due', 'canceled']);
+
+// ---------------------------------------------------------------------------
+// Core tenancy & identity
+// ---------------------------------------------------------------------------
+
+export const tenants = pgTable('tenants', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  name: text('name').notNull(),
+  slug: text('slug').notNull().unique(),
+  status: tenantStatusEnum('status').notNull().default('pending_setup'),
+  industry: text('industry'),
+  website: text('website'),
+  employeeCount: text('employee_count'),
+  // Forward reference to access_requests (declared further down this file) —
+  // the explicit AnyPgColumn return type is required by drizzle-orm to break
+  // the circular type-inference between tenants <-> access_requests <-> users.
+  accessRequestId: uuid('access_request_id').references((): AnyPgColumn => accessRequests.id, { onDelete: 'set null' }),
+  suspendedAt: timestamp('suspended_at', { withTimezone: true }),
+  suspendedReason: text('suspended_reason'),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // NULL only for platform_owner — see the CHECK constraint below.
+    tenantId: uuid('tenant_id').references(() => tenants.id, { onDelete: 'cascade' }),
+    email: text('email').notNull().unique(),
+    name: text('name').notNull(),
+    // NULL until the user accepts their invitation and sets a password.
+    passwordHash: text('password_hash'),
+    role: userRoleEnum('role').notNull(),
+    status: userStatusEnum('status').notNull().default('invited'),
+    lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('idx_users_tenant').on(table.tenantId),
+    check(
+      'tenant_role_consistency',
+      sql`(${table.role} = 'platform_owner' AND ${table.tenantId} IS NULL) OR (${table.role} IN ('tenant_admin', 'tenant_user') AND ${table.tenantId} IS NOT NULL)`
+    ),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// Request-access review queue
+// ---------------------------------------------------------------------------
+
+export const accessRequests = pgTable(
+  'access_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    companyName: text('company_name').notNull(),
+    contactName: text('contact_name').notNull(),
+    email: text('email').notNull(),
+    website: text('website'),
+    phone: text('phone'),
+    industry: text('industry'),
+    employeeCount: text('employee_count'),
+    reason: text('reason'),
+    status: requestStatusEnum('status').notNull().default('pending'),
+    reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
+    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
+    rejectionReason: text('rejection_reason'),
+    createdTenantId: uuid('created_tenant_id').references(() => tenants.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_access_requests_status').on(table.status)]
+);
+
+// ---------------------------------------------------------------------------
+// Invitations
+// ---------------------------------------------------------------------------
+
+export const invitations = pgTable(
+  'invitations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    email: text('email').notNull(),
+    name: text('name'),
+    role: userRoleEnum('role').notNull().default('tenant_user'),
+    // sha256 of the raw token — the raw value is only ever in the invite
+    // email/link and briefly in memory server-side, never persisted.
+    tokenHash: text('token_hash').notNull().unique(),
+    status: invitationStatusEnum('status').notNull().default('pending'),
+    invitedBy: uuid('invited_by').references(() => users.id, { onDelete: 'set null' }),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('idx_invitations_tenant').on(table.tenantId),
+    uniqueIndex('idx_invitations_pending_email')
+      .on(table.tenantId, table.email)
+      .where(sql`${table.status} = 'pending'`),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// Support Mode
+// ---------------------------------------------------------------------------
+
+export const supportSessions = pgTable(
+  'support_sessions',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    platformOwnerId: uuid('platform_owner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    reason: text('reason').notNull(),
+    status: supportSessionStatusEnum('status').notNull().default('active'),
+    startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp('ended_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('idx_support_sessions_tenant').on(table.tenantId),
+    uniqueIndex('idx_support_sessions_one_active_per_owner')
+      .on(table.platformOwnerId)
+      .where(sql`${table.status} = 'active'`),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// Activity log — single audit trail for both normal and Support Mode actions
+// (support_session_id is a nullable FK rather than a separate
+// support_session_actions table, so no write path can "forget" which table
+// to log to — see plan §3/§6).
+// ---------------------------------------------------------------------------
+
+export const activityLogs = pgTable(
+  'activity_logs',
+  {
+    id: bigserial('id', { mode: 'number' }).primaryKey(),
+    tenantId: uuid('tenant_id').references(() => tenants.id, { onDelete: 'cascade' }),
+    actorUserId: uuid('actor_user_id').references(() => users.id, { onDelete: 'set null' }),
+    actorRole: userRoleEnum('actor_role').notNull(),
+    supportSessionId: uuid('support_session_id').references(() => supportSessions.id, { onDelete: 'set null' }),
+    action: text('action').notNull(),
+    entityType: text('entity_type'),
+    entityId: text('entity_id'),
+    metadata: jsonb('metadata').notNull().default({}),
+    ipAddress: text('ip_address'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('idx_activity_logs_tenant_created').on(table.tenantId, table.createdAt),
+    index('idx_activity_logs_support_session').on(table.supportSessionId),
+  ]
+);
+
+// ---------------------------------------------------------------------------
+// Integrations framework (foundation only — no real providers wired up yet)
+// ---------------------------------------------------------------------------
+
+export const integrations = pgTable(
+  'integrations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    provider: text('provider').notNull(),
+    status: integrationStatusEnum('status').notNull().default('not_connected'),
+    settings: jsonb('settings').notNull().default({}),
+    connectedBy: uuid('connected_by').references(() => users.id, { onDelete: 'set null' }),
+    connectedAt: timestamp('connected_at', { withTimezone: true }),
+    lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('idx_integrations_tenant_provider').on(table.tenantId, table.provider)]
+);
+
+// ---------------------------------------------------------------------------
+// Modules framework (foundation only — catalog + per-tenant assignment)
+// ---------------------------------------------------------------------------
+
+export const modules = pgTable('modules', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  description: text('description'),
+  icon: text('icon'),
+  status: moduleCatalogStatusEnum('status').notNull().default('planned'),
+  sortOrder: integer('sort_order').notNull().default(0),
+});
+
+export const tenantModules = pgTable(
+  'tenant_modules',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    moduleId: uuid('module_id')
+      .notNull()
+      .references(() => modules.id, { onDelete: 'cascade' }),
+    enabled: boolean('enabled').notNull().default(false),
+    enabledAt: timestamp('enabled_at', { withTimezone: true }),
+    enabledBy: uuid('enabled_by').references(() => users.id, { onDelete: 'set null' }),
+    settings: jsonb('settings').notNull().default({}),
+  },
+  (table) => [uniqueIndex('idx_tenant_modules_tenant_module').on(table.tenantId, table.moduleId)]
+);
+
+// ---------------------------------------------------------------------------
+// Subscription plans (placeholder billing)
+// ---------------------------------------------------------------------------
+
+export const subscriptionPlans = pgTable('subscription_plans', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  key: text('key').notNull().unique(),
+  name: text('name').notNull(),
+  priceCents: integer('price_cents').notNull().default(0),
+  billingPeriod: text('billing_period').notNull().default('monthly'),
+  features: jsonb('features').notNull().default([]),
+  isActive: boolean('is_active').notNull().default(true),
+});
+
+export const tenantSubscriptions = pgTable('tenant_subscriptions', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tenantId: uuid('tenant_id')
+    .notNull()
+    .unique()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  planId: uuid('plan_id')
+    .notNull()
+    .references(() => subscriptionPlans.id),
+  status: subscriptionStatusEnum('status').notNull().default('trialing'),
+  currentPeriodStart: timestamp('current_period_start', { withTimezone: true }),
+  currentPeriodEnd: timestamp('current_period_end', { withTimezone: true }),
+  trialEndsAt: timestamp('trial_ends_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
+// Onboarding progress — one row per tenant, flat nullable step timestamps
+// (see plan §7 for why this beats a normalized steps table here).
+// ---------------------------------------------------------------------------
+
+export const onboardingProgress = pgTable('onboarding_progress', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  profileCompletedAt: timestamp('profile_completed_at', { withTimezone: true }),
+  adminActivatedAt: timestamp('admin_activated_at', { withTimezone: true }),
+  teamInvitedAt: timestamp('team_invited_at', { withTimezone: true }),
+  integrationsConnectedAt: timestamp('integrations_connected_at', { withTimezone: true }),
+  modulesSelectedAt: timestamp('modules_selected_at', { withTimezone: true }),
+  setupCompletedAt: timestamp('setup_completed_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
+// EmailService persistence stub
+// ---------------------------------------------------------------------------
+
+export const emails = pgTable('emails', {
+  id: bigserial('id', { mode: 'number' }).primaryKey(),
+  toEmail: text('to_email').notNull(),
+  subject: text('subject').notNull(),
+  bodyText: text('body_text').notNull(),
+  templateKey: text('template_key'),
+  relatedEntityType: text('related_entity_type'),
+  relatedEntityId: text('related_entity_id'),
+  status: emailStatusEnum('status').notNull().default('pending'),
+  sentAt: timestamp('sent_at', { withTimezone: true }),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
+// Platform settings (key/value) — holds the generated session-signing secret
+// ---------------------------------------------------------------------------
+
+export const platformSettings = pgTable('platform_settings', {
+  key: text('key').primaryKey(),
+  value: text('value'),
+});
