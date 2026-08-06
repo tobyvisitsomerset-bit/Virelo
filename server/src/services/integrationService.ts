@@ -15,6 +15,8 @@ export async function listIntegrationsForTenant(tenantId: string) {
       provider: provider.key,
       name: provider.name,
       description: provider.description,
+      category: provider.category,
+      iconSlug: provider.iconSlug,
       oauthSupported: provider.oauthSupported,
       status: existing?.status ?? 'not_connected',
       accountLabel: existing?.providerAccountLabel ?? null,

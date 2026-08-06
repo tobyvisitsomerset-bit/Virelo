@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { Button } from '../../components/Button.tsx';
+import { BrandIcon } from '../../components/BrandIcon.tsx';
 
 const ERROR_MESSAGES: Record<string, string> = {
   access_denied: 'You cancelled the authorization — nothing was connected.',
@@ -10,6 +11,18 @@ const ERROR_MESSAGES: Record<string, string> = {
   missing_code: 'The provider did not return an authorization code. Please try again.',
   unsupported_provider: 'That provider is not connectable yet.',
 };
+
+const CATEGORY_ORDER = ['Marketing & Website', 'Social Media', 'Email Marketing', 'CRM & Sales', 'Ecommerce', 'Productivity', 'Bookings', 'Accounting'];
+
+function groupByCategory(integrations: IntegrationStatus[]): [string, IntegrationStatus[]][] {
+  const groups = new Map<string, IntegrationStatus[]>();
+  for (const integration of integrations) {
+    const list = groups.get(integration.category) ?? [];
+    list.push(integration);
+    groups.set(integration.category, list);
+  }
+  return CATEGORY_ORDER.filter((category) => groups.has(category)).map((category) => [category, groups.get(category)!]);
+}
 
 export default function Integrations() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -78,86 +91,80 @@ export default function Integrations() {
         sees or stores your password.
       </p>
 
-      {connectedProvider && (
-        <p className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
-          Connected successfully.
-        </p>
-      )}
+      {connectedProvider && <p className="mt-4 rounded-lg bg-emerald-50 px-4 py-3 text-sm text-emerald-700">Connected successfully.</p>}
       {errorCode && (
         <p className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
           {ERROR_MESSAGES[errorCode] ?? 'Something went wrong connecting that integration.'}
         </p>
       )}
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        {integrations.map((integration) => {
-          const connected = integration.status === 'connected';
-          return (
-            <div key={integration.provider} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
-              <div className="flex items-start justify-between">
-                <div>
-                  <p className="font-semibold text-ink-900">{integration.name}</p>
-                  <p className="mt-1 text-sm text-ink-500">{integration.description}</p>
-                  {integration.accountLabel && <p className="mt-1 text-xs text-ink-400">Connected as {integration.accountLabel}</p>}
-                </div>
-                <StatusBadge status={integration.status} />
-              </div>
+      <div className="mt-8 flex flex-col gap-10">
+        {groupByCategory(integrations).map(([category, items]) => (
+          <div key={category}>
+            <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-400">{category}</h2>
+            <div className="mt-4 grid gap-4 sm:grid-cols-2">
+              {items.map((integration) => {
+                const connected = integration.status === 'connected';
+                return (
+                  <div key={integration.provider} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
+                    <div className="flex items-start gap-3">
+                      <BrandIcon name={integration.name} slug={integration.iconSlug} />
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-semibold text-ink-900">{integration.name}</p>
+                          <StatusBadge status={integration.status} />
+                        </div>
+                        <p className="mt-1 text-sm text-ink-500">{integration.description}</p>
+                        {integration.accountLabel && <p className="mt-1 text-xs text-ink-400">Connected as {integration.accountLabel}</p>}
+                      </div>
+                    </div>
 
-              <div className="mt-4 flex flex-wrap gap-2">
-                {integration.oauthSupported ? (
-                  connected ? (
-                    <Button
-                      size="md"
-                      variant="ghost"
-                      disabled={busy === integration.provider}
-                      onClick={() => handleToggle(integration.provider, true)}
-                      className="w-fit"
-                    >
-                      Disconnect
-                    </Button>
-                  ) : (
-                    <Button
-                      size="md"
-                      variant="primary"
-                      className="w-fit"
-                      // Real navigation, not a fetch — this needs to leave
-                      // the SPA and go through the provider's consent screen.
-                      href={api.oauthStartUrl(integration.provider)}
-                    >
-                      Connect with Google
-                    </Button>
-                  )
-                ) : (
-                  <Button
-                    size="md"
-                    variant={connected ? 'ghost' : 'primary'}
-                    disabled={busy === integration.provider}
-                    onClick={() => handleToggle(integration.provider, connected)}
-                    className="w-fit"
-                  >
-                    {connected ? 'Disconnect' : 'Connect'}
-                  </Button>
-                )}
+                    <div className="mt-4 flex flex-wrap gap-2">
+                      {integration.oauthSupported ? (
+                        connected ? (
+                          <Button size="md" variant="ghost" disabled={busy === integration.provider} onClick={() => handleToggle(integration.provider, true)} className="w-fit">
+                            Disconnect
+                          </Button>
+                        ) : (
+                          <Button
+                            size="md"
+                            variant="primary"
+                            className="w-fit"
+                            // Real navigation, not a fetch — this needs to leave
+                            // the SPA and go through the provider's consent screen.
+                            href={api.oauthStartUrl(integration.provider)}
+                          >
+                            Connect with Google
+                          </Button>
+                        )
+                      ) : (
+                        <Button
+                          size="md"
+                          variant={connected ? 'ghost' : 'primary'}
+                          disabled={busy === integration.provider}
+                          onClick={() => handleToggle(integration.provider, connected)}
+                          className="w-fit"
+                        >
+                          {connected ? 'Disconnect' : 'Connect'}
+                        </Button>
+                      )}
 
-                {integration.oauthSupported && connected && (
-                  <Button
-                    size="md"
-                    variant="ghost"
-                    disabled={busy === integration.provider}
-                    onClick={() => handleTest(integration.provider)}
-                    className="w-fit"
-                  >
-                    Test connection
-                  </Button>
-                )}
-              </div>
+                      {integration.oauthSupported && connected && (
+                        <Button size="md" variant="ghost" disabled={busy === integration.provider} onClick={() => handleTest(integration.provider)} className="w-fit">
+                          Test connection
+                        </Button>
+                      )}
+                    </div>
 
-              {testResult && testResult.provider === integration.provider && (
-                <p className={`mt-3 text-xs ${testResult.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testResult.message}</p>
-              )}
+                    {testResult && testResult.provider === integration.provider && (
+                      <p className={`mt-3 text-xs ${testResult.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testResult.message}</p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          );
-        })}
+          </div>
+        ))}
       </div>
     </div>
   );

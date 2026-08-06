@@ -236,6 +236,8 @@ export type IntegrationStatus = {
   provider: string;
   name: string;
   description: string;
+  category: string;
+  iconSlug?: string;
   oauthSupported: boolean;
   status: 'not_connected' | 'connected' | 'error' | 'disabled';
   accountLabel: string | null;
