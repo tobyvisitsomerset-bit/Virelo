@@ -7,6 +7,7 @@ const navSections: { label: string; to: string }[] = [
   { label: 'Tenants', to: '/platform/tenants' },
   { label: 'Support sessions', to: '/platform/support-sessions' },
   { label: 'Activity logs', to: '/platform/activity-logs' },
+  { label: 'Emails', to: '/platform/emails' },
 ];
 
 export function PlatformLayout() {

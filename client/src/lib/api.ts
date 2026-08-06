@@ -117,6 +117,19 @@ export type ActivityLogEntry = {
   createdAt: string;
 };
 
+export type EmailLogEntry = {
+  id: number;
+  toEmail: string;
+  subject: string;
+  bodyText: string;
+  templateKey: string | null;
+  relatedEntityType: string | null;
+  relatedEntityId: string | null;
+  status: 'sent' | 'failed' | 'pending';
+  sentAt: string | null;
+  createdAt: string;
+};
+
 export const api = {
   authCheck: () =>
     request<{ authenticated: boolean; user: AuthUser | null; supportSession?: ActiveSupportSession | null }>('/public/auth/check'),
@@ -146,6 +159,8 @@ export const api = {
 
   listTenants: () => request<{ tenants: Tenant[] }>('/platform/tenants'),
   deleteTenant: (id: string) => request<{ ok: true }>(`/platform/tenants/${id}`, { method: 'DELETE' }),
+
+  listEmails: () => request<{ emails: EmailLogEntry[] }>('/platform/emails'),
 
   listSubscriptionPlans: () => request<{ plans: SubscriptionPlan[] }>('/platform/subscription-plans'),
   assignPlan: (tenantId: string, planId: string) =>
@@ -188,6 +203,8 @@ export const api = {
   tenantIntegrations: () => request<{ integrations: IntegrationStatus[] }>('/tenant/integrations'),
   connectIntegration: (provider: string) => request<{ ok: true }>(`/tenant/integrations/${provider}/connect`, { method: 'POST' }),
   disconnectIntegration: (provider: string) => request<{ ok: true }>(`/tenant/integrations/${provider}/disconnect`, { method: 'POST' }),
+  oauthStartUrl: (provider: string) => `/api/tenant/integrations/${provider}/oauth/start`,
+  testIntegration: (provider: string) => request<{ ok: true; summary: unknown }>(`/tenant/integrations/${provider}/test`),
 
   tenantModules: () => request<{ modules: TenantModule[] }>('/tenant/modules'),
   toggleModule: (moduleId: string, enabled: boolean) =>
@@ -219,7 +236,9 @@ export type IntegrationStatus = {
   provider: string;
   name: string;
   description: string;
+  oauthSupported: boolean;
   status: 'not_connected' | 'connected' | 'error' | 'disabled';
+  accountLabel: string | null;
   connectedAt: string | null;
   lastSyncedAt: string | null;
 };

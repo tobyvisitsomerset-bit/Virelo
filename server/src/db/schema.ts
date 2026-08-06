@@ -190,7 +190,12 @@ export const activityLogs = pgTable(
 );
 
 // ---------------------------------------------------------------------------
-// Integrations framework (foundation only — no real providers wired up yet)
+// Integrations framework — OAuth-based, per-tenant. Customers never see or
+// enter a credential: they click Connect, authorize on the provider's own
+// consent screen, and we store the resulting tokens here, scoped to their
+// tenant. accessToken/refreshToken are encrypted at rest (AES-256-GCM, see
+// utils/tokenEncryption.ts) — this table holds live credentials that grant
+// access to a customer's real external accounts, not just app settings.
 // ---------------------------------------------------------------------------
 
 export const integrations = pgTable(
@@ -203,6 +208,16 @@ export const integrations = pgTable(
     provider: text('provider').notNull(),
     status: integrationStatusEnum('status').notNull().default('not_connected'),
     settings: jsonb('settings').notNull().default({}),
+    // Encrypted (see utils/tokenEncryption.ts) — never returned to the
+    // client, never logged. NULL for providers not yet OAuth-connected.
+    accessTokenEncrypted: text('access_token_encrypted'),
+    refreshTokenEncrypted: text('refresh_token_encrypted'),
+    tokenExpiresAt: timestamp('token_expires_at', { withTimezone: true }),
+    scopes: text('scopes'),
+    // Human-identifiable label for what got connected (e.g. the Google
+    // account email) — shown in the UI so an admin can tell which account
+    // is linked without us ever displaying the token itself.
+    providerAccountLabel: text('provider_account_label'),
     connectedBy: uuid('connected_by').references(() => users.id, { onDelete: 'set null' }),
     connectedAt: timestamp('connected_at', { withTimezone: true }),
     lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),

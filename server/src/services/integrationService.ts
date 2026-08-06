@@ -2,6 +2,8 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { integrations } from '../db/schema.js';
 import { INTEGRATION_PROVIDERS, type IntegrationProviderKey } from '../constants/integrationProviders.js';
+import { decryptToken, encryptToken } from '../utils/tokenEncryption.js';
+import { refreshGoogleAccessToken } from './googleOAuthService.js';
 
 export async function listIntegrationsForTenant(tenantId: string) {
   const rows = await db.select().from(integrations).where(eq(integrations.tenantId, tenantId));
@@ -13,13 +15,17 @@ export async function listIntegrationsForTenant(tenantId: string) {
       provider: provider.key,
       name: provider.name,
       description: provider.description,
+      oauthSupported: provider.oauthSupported,
       status: existing?.status ?? 'not_connected',
+      accountLabel: existing?.providerAccountLabel ?? null,
       connectedAt: existing?.connectedAt ?? null,
       lastSyncedAt: existing?.lastSyncedAt ?? null,
     };
   });
 }
 
+// Non-OAuth stub connect (used by providers that don't have a real flow
+// wired up yet — see INTEGRATION_PROVIDERS.oauthSupported).
 export async function connectIntegration(tenantId: string, provider: IntegrationProviderKey, userId: string) {
   const [row] = await db
     .insert(integrations)
@@ -35,8 +41,82 @@ export async function connectIntegration(tenantId: string, provider: Integration
 export async function disconnectIntegration(tenantId: string, provider: IntegrationProviderKey) {
   const [row] = await db
     .update(integrations)
-    .set({ status: 'disabled', updatedAt: new Date() })
+    .set({
+      status: 'disabled',
+      // Clear tokens on disconnect — no reason to keep a decryptable
+      // credential around once the customer has revoked the connection.
+      accessTokenEncrypted: null,
+      refreshTokenEncrypted: null,
+      tokenExpiresAt: null,
+      scopes: null,
+      providerAccountLabel: null,
+      updatedAt: new Date(),
+    })
     .where(and(eq(integrations.tenantId, tenantId), eq(integrations.provider, provider)))
     .returning();
   return row ?? null;
+}
+
+export type StoreOAuthTokensInput = {
+  tenantId: string;
+  provider: IntegrationProviderKey;
+  accessToken: string;
+  refreshToken: string | null;
+  expiresAt: Date;
+  scopes: string;
+  accountLabel: string | null;
+  userId: string;
+};
+
+export async function storeOAuthTokens(input: StoreOAuthTokensInput) {
+  const values = {
+    tenantId: input.tenantId,
+    provider: input.provider,
+    status: 'connected' as const,
+    accessTokenEncrypted: encryptToken(input.accessToken),
+    // A refresh token is only issued on the first consent (or when forced
+    // via prompt=consent) — if this connect didn't return one, keep
+    // whatever was already stored rather than wiping it out.
+    ...(input.refreshToken ? { refreshTokenEncrypted: encryptToken(input.refreshToken) } : {}),
+    tokenExpiresAt: input.expiresAt,
+    scopes: input.scopes,
+    providerAccountLabel: input.accountLabel,
+    connectedBy: input.userId,
+    connectedAt: new Date(),
+    updatedAt: new Date(),
+  };
+
+  const [row] = await db
+    .insert(integrations)
+    .values(values)
+    .onConflictDoUpdate({ target: [integrations.tenantId, integrations.provider], set: values })
+    .returning();
+  return row;
+}
+
+const REFRESH_BUFFER_MS = 2 * 60 * 1000; // refresh a couple minutes before actual expiry
+
+// Returns a live, usable access token for this tenant's connection to
+// `provider` — transparently refreshing and persisting a new one if the
+// stored token is expired or about to be. Returns null if never connected.
+export async function getValidGoogleAccessToken(tenantId: string, provider: IntegrationProviderKey): Promise<string | null> {
+  const [row] = await db
+    .select()
+    .from(integrations)
+    .where(and(eq(integrations.tenantId, tenantId), eq(integrations.provider, provider)));
+
+  if (!row || row.status !== 'connected' || !row.accessTokenEncrypted) return null;
+
+  const stillValid = row.tokenExpiresAt && row.tokenExpiresAt.getTime() - REFRESH_BUFFER_MS > Date.now();
+  if (stillValid) return decryptToken(row.accessTokenEncrypted);
+
+  if (!row.refreshTokenEncrypted) return null;
+  const refreshed = await refreshGoogleAccessToken(decryptToken(row.refreshTokenEncrypted));
+
+  await db
+    .update(integrations)
+    .set({ accessTokenEncrypted: encryptToken(refreshed.accessToken), tokenExpiresAt: refreshed.expiresAt, updatedAt: new Date() })
+    .where(eq(integrations.id, row.id));
+
+  return refreshed.accessToken;
 }

@@ -18,4 +18,11 @@ export const config = {
   // in emails (invitations, etc). In production the client is served from
   // this same process, so this is just this service's own public URL.
   appUrl: process.env.APP_URL || 'http://localhost:5173',
+  // 32-byte key, hex-encoded (64 hex chars) — encrypts OAuth tokens at
+  // rest, see utils/tokenEncryption.ts. Required once any OAuth
+  // integration is in use; validated lazily there rather than here so the
+  // app still boots for deployments that haven't set it yet.
+  tokenEncryptionKey: process.env.TOKEN_ENCRYPTION_KEY || '',
+  googleOAuthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID,
+  googleOAuthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET,
 };

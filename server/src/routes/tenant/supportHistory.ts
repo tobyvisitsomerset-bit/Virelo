@@ -10,8 +10,8 @@ router.get('/', async (req, res) => {
 });
 
 router.get('/:sessionId/activity', async (req, res) => {
-  const activity = await listSupportSessionActivity(req.params.sessionId);
-  res.json({ activity: activity.filter((row) => row.tenantId === req.tenantId) });
+  const activity = await listSupportSessionActivity(req.params.sessionId, req.tenantId!);
+  res.json({ activity });
 });
 
 export default router;

@@ -17,6 +17,7 @@ import AccessRequests from './pages/platform/AccessRequests.tsx';
 import Tenants from './pages/platform/Tenants.tsx';
 import PlatformSupportSessions from './pages/platform/SupportSessions.tsx';
 import PlatformActivityLogs from './pages/platform/ActivityLogs.tsx';
+import PlatformEmails from './pages/platform/Emails.tsx';
 import Overview from './pages/tenant/Overview.tsx';
 import UserManagement from './pages/tenant/UserManagement.tsx';
 import BusinessSettings from './pages/tenant/BusinessSettings.tsx';
@@ -50,6 +51,7 @@ export default function App() {
           <Route path="tenants" element={<Tenants />} />
           <Route path="support-sessions" element={<PlatformSupportSessions />} />
           <Route path="activity-logs" element={<PlatformActivityLogs />} />
+          <Route path="emails" element={<PlatformEmails />} />
         </Route>
       </Route>
 

@@ -49,10 +49,17 @@ export async function listAllActivity(limit = 50, offset = 0) {
   return db.select().from(activityLogs).orderBy(desc(activityLogs.createdAt)).limit(limit).offset(offset);
 }
 
-export async function listSupportSessionActivity(supportSessionId: string) {
+// `tenantId` is optional so the platform-admin view (any session, any
+// tenant) and the tenant-facing "Support History" view (this tenant's
+// sessions only) share one implementation — but when a tenant calls this,
+// it must always pass its own tenantId so the filter happens in the query
+// itself rather than a caller fetching everything and filtering after.
+export async function listSupportSessionActivity(supportSessionId: string, tenantId?: string) {
+  const conditions = [eq(activityLogs.supportSessionId, supportSessionId)];
+  if (tenantId) conditions.push(eq(activityLogs.tenantId, tenantId));
   return db
     .select()
     .from(activityLogs)
-    .where(and(eq(activityLogs.supportSessionId, supportSessionId)))
+    .where(and(...conditions))
     .orderBy(desc(activityLogs.createdAt));
 }

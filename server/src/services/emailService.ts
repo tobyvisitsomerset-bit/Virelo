@@ -1,3 +1,4 @@
+import { desc } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { emails } from '../db/schema.js';
 import { config } from '../config.js';
@@ -60,4 +61,11 @@ export async function sendEmail(input: SendEmailInput): Promise<void> {
     status,
     sentAt: status === 'sent' ? new Date() : null,
   });
+}
+
+// Lets a Platform Owner see exactly what a consumer would receive — and
+// grab the invite link straight from the body — without needing real email
+// delivery configured or having to dig through server logs.
+export async function listRecentEmails(limit = 50) {
+  return db.select().from(emails).orderBy(desc(emails.id)).limit(limit);
 }
