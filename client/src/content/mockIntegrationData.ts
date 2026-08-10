@@ -1,3 +1,5 @@
+import type { IntegrationStatus } from '../lib/api.ts';
+
 // Presentational only — illustrates what a connected integration would
 // eventually surface once the corresponding module is built. Not stored
 // anywhere, not fetched from any API; keyed by provider so it only shows
@@ -28,6 +30,23 @@ export const MOCK_INTEGRATION_DATA: Record<string, MockStat[]> = {
     { label: 'Avg. position', value: '12.4' },
   ],
 };
+
+// The single place every card/table decides "show real numbers or the
+// mock preview" — real synced data (integration.lastMetrics, populated by
+// the Integration Engine's sync.ts once a provider has a real
+// DATA_SYNC_HANDLERS entry) always wins over the mock preview once it
+// exists, even if there's only one real metric vs three mock ones. A
+// connected integration with neither (most providers, still not synced)
+// shows nothing rather than a fake number.
+export function getDisplayStats(integration: IntegrationStatus): { stats: MockStat[]; isLive: boolean } {
+  if (integration.lastMetrics && integration.lastMetrics.length > 0) {
+    return {
+      stats: integration.lastMetrics.map((m) => ({ label: m.sourceLabel, value: m.value.toLocaleString('en-GB') })),
+      isLive: true,
+    };
+  }
+  return { stats: MOCK_INTEGRATION_DATA[integration.provider] ?? [], isLive: false };
+}
 
 function trend(base: number, swing: number, days = 14): MockTrendPoint[] {
   const points: MockTrendPoint[] = [];

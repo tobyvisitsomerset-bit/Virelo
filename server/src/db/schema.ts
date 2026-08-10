@@ -229,6 +229,14 @@ export const integrations = pgTable(
     // 'integration.sync_failed' etc.), not duplicated here.
     lastSyncStatus: syncStatusEnum('last_sync_status'),
     lastSyncError: text('last_sync_error'),
+    // Most recent successful sync's normalized metrics (see
+    // integrations/metrics.ts's NormalizedMetric[]) — a single latest
+    // snapshot, not a history table (no retention/aggregation strategy
+    // built yet, see integrations/README.md). NULL until a provider with
+    // a real DATA_SYNC_HANDLERS entry (GA4, Facebook) has synced at least
+    // once. Left untouched on a failed sync, so the UI can keep showing
+    // the last known-good numbers rather than blanking out.
+    lastMetrics: jsonb('last_metrics'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

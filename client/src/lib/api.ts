@@ -245,6 +245,14 @@ export type IntegrationReadiness =
   | 'error'
   | 'expired';
 
+export type NormalizedMetric = {
+  key: 'audience' | 'traffic' | 'engagement' | 'commercial';
+  label: string;
+  sourceLabel: string;
+  value: number;
+  provider: string;
+};
+
 export type IntegrationStatus = {
   provider: string;
   name: string;
@@ -257,6 +265,7 @@ export type IntegrationStatus = {
   connectedAt: string | null;
   lastSyncedAt: string | null;
   lastSyncError: string | null;
+  lastMetrics: NormalizedMetric[] | null;
   readiness: IntegrationReadiness;
   requiredScopes: string[] | null;
   requiresProviderApproval: boolean;

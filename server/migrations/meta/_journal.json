@@ -29,6 +29,13 @@
       "when": 1786359040981,
       "tag": "0003_same_sinister_six",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1786369504209,
+      "tag": "0004_smooth_wiccan",
+      "breakpoints": true
     }
   ]
 }

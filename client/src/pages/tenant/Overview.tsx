@@ -6,7 +6,7 @@ import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { Button } from '../../components/Button.tsx';
 import { CheckIcon, GearIcon } from '../../components/icons.tsx';
 import { groupByCategory, categorySlug } from '../../lib/integrationCategories.ts';
-import { getWeeklyTrend, MOCK_INTEGRATION_DATA, RECOMMENDED_ACTION_COPY } from '../../content/mockIntegrationData.ts';
+import { getDisplayStats, getWeeklyTrend, MOCK_INTEGRATION_DATA, RECOMMENDED_ACTION_COPY } from '../../content/mockIntegrationData.ts';
 import { useAuth } from '../../lib/auth.tsx';
 
 const TONE_DOT: Record<'emerald' | 'amber' | 'red', string> = {
@@ -401,32 +401,36 @@ export default function Overview() {
                 </Link>
               </div>
               <div className="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((integration) => (
-                  <Link
-                    key={integration.provider}
-                    to={`/tenant/integrations/${integration.provider}`}
-                    className="block rounded-2xl border border-ink-100 bg-white p-5 shadow-card transition-shadow hover:shadow-lg"
-                  >
-                    <div className="flex items-center gap-3">
-                      <BrandIcon name={integration.name} slug={integration.iconSlug} />
-                      <div>
-                        <p className="text-sm font-semibold text-ink-900">{integration.name}</p>
-                        {integration.accountLabel && <p className="text-xs text-ink-400">{integration.accountLabel}</p>}
+                {items.map((integration) => {
+                  const { stats: cardStats, isLive } = getDisplayStats(integration);
+                  return (
+                    <Link
+                      key={integration.provider}
+                      to={`/tenant/integrations/${integration.provider}`}
+                      className="block rounded-2xl border border-ink-100 bg-white p-5 shadow-card transition-shadow hover:shadow-lg"
+                    >
+                      <div className="flex items-center gap-3">
+                        <BrandIcon name={integration.name} slug={integration.iconSlug} />
+                        <div className="flex-1">
+                          <p className="text-sm font-semibold text-ink-900">{integration.name}</p>
+                          {integration.accountLabel && <p className="text-xs text-ink-400">{integration.accountLabel}</p>}
+                        </div>
+                        {isLive && <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Live</span>}
                       </div>
-                    </div>
-                    {MOCK_INTEGRATION_DATA[integration.provider] && (
-                      <div className="mt-4 grid grid-cols-3 gap-2 border-t border-ink-100 pt-4">
-                        {MOCK_INTEGRATION_DATA[integration.provider].map((stat) => (
-                          <div key={stat.label}>
-                            <p className="text-sm font-bold text-ink-900">{stat.value}</p>
-                            <p className="text-[10px] text-ink-500">{stat.label}</p>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    <p className="mt-3 text-xs font-medium text-brand-600">View details →</p>
-                  </Link>
-                ))}
+                      {cardStats.length > 0 && (
+                        <div className="mt-4 grid grid-cols-3 gap-2 border-t border-ink-100 pt-4">
+                          {cardStats.map((stat) => (
+                            <div key={stat.label}>
+                              <p className="text-sm font-bold text-ink-900">{stat.value}</p>
+                              <p className="text-[10px] text-ink-500">{stat.label}</p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <p className="mt-3 text-xs font-medium text-brand-600">View details →</p>
+                    </Link>
+                  );
+                })}
               </div>
             </div>
           ))}

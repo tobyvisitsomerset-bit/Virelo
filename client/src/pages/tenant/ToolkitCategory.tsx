@@ -4,7 +4,14 @@ import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, X
 import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { categoryFromSlug } from '../../lib/integrationCategories.ts';
-import { getWeeklyTrend, MOCK_DETAIL_ROWS, MOCK_INTEGRATION_DATA, MOCK_TREND_DATA, RECOMMENDED_ACTION_COPY } from '../../content/mockIntegrationData.ts';
+import {
+  getDisplayStats,
+  getWeeklyTrend,
+  MOCK_DETAIL_ROWS,
+  MOCK_INTEGRATION_DATA,
+  MOCK_TREND_DATA,
+  RECOMMENDED_ACTION_COPY,
+} from '../../content/mockIntegrationData.ts';
 
 const TONE_DOT: Record<'emerald' | 'amber' | 'red', string> = {
   emerald: 'bg-emerald-500',
@@ -178,7 +185,7 @@ export default function ToolkitCategory() {
           depth rather than being a thin summary layer. */}
       <div className="mt-8 flex flex-col gap-6">
         {items.map((integration) => {
-          const stats = MOCK_INTEGRATION_DATA[integration.provider];
+          const { stats, isLive } = getDisplayStats(integration);
           const detail = MOCK_DETAIL_ROWS[integration.provider];
           return (
             <div key={integration.provider} className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
@@ -189,13 +196,14 @@ export default function ToolkitCategory() {
                     <p className="text-sm font-semibold text-ink-900">{integration.name}</p>
                     {integration.accountLabel && <p className="text-xs text-ink-400">{integration.accountLabel}</p>}
                   </div>
+                  {isLive && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Live</span>}
                 </div>
                 <Link to={`/tenant/integrations/${integration.provider}`} className="text-xs font-medium text-brand-600 hover:text-brand-700">
                   Full detail & chart →
                 </Link>
               </div>
 
-              {stats && (
+              {stats.length > 0 && (
                 <div className="grid grid-cols-3 gap-4 px-6 py-5">
                   {stats.map((stat) => (
                     <div key={stat.label}>
@@ -207,26 +215,33 @@ export default function ToolkitCategory() {
               )}
 
               {detail && (
-                <table className="w-full border-t border-ink-100 text-left text-sm">
-                  <thead>
-                    <tr className="border-b border-ink-100 text-ink-500">
-                      {detail.columns.map((col) => (
-                        <th key={col} className="px-6 py-2.5 font-medium">
-                          {col}
-                        </th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-ink-100">
-                    {detail.rows.map((row) => (
-                      <tr key={row.primary}>
-                        <td className="px-6 py-2.5 text-ink-900">{row.primary}</td>
-                        <td className="px-6 py-2.5 text-ink-500">{row.secondary}</td>
-                        <td className="px-6 py-2.5 font-semibold text-ink-900">{row.value}</td>
+                <>
+                  {isLive && (
+                    <p className="border-t border-ink-100 bg-ink-50 px-6 py-2 text-[11px] font-medium text-ink-400">
+                      Table below is still sample data — only the stats above are live
+                    </p>
+                  )}
+                  <table className="w-full border-t border-ink-100 text-left text-sm">
+                    <thead>
+                      <tr className="border-b border-ink-100 text-ink-500">
+                        {detail.columns.map((col) => (
+                          <th key={col} className="px-6 py-2.5 font-medium">
+                            {col}
+                          </th>
+                        ))}
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody className="divide-y divide-ink-100">
+                      {detail.rows.map((row) => (
+                        <tr key={row.primary}>
+                          <td className="px-6 py-2.5 text-ink-900">{row.primary}</td>
+                          <td className="px-6 py-2.5 text-ink-500">{row.secondary}</td>
+                          <td className="px-6 py-2.5 font-semibold text-ink-900">{row.value}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
               )}
             </div>
           );

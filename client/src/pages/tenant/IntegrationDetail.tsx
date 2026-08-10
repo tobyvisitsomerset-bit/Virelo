@@ -5,7 +5,7 @@ import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { Button } from '../../components/Button.tsx';
-import { MOCK_DETAIL_ROWS, MOCK_INTEGRATION_DATA, MOCK_TREND_DATA } from '../../content/mockIntegrationData.ts';
+import { getDisplayStats, MOCK_DETAIL_ROWS, MOCK_TREND_DATA } from '../../content/mockIntegrationData.ts';
 
 export default function IntegrationDetail() {
   const { provider } = useParams<{ provider: string }>();
@@ -34,7 +34,7 @@ export default function IntegrationDetail() {
     );
   }
 
-  const stats = MOCK_INTEGRATION_DATA[integration.provider];
+  const { stats, isLive } = getDisplayStats(integration);
   const trend = MOCK_TREND_DATA[integration.provider];
   const detail = MOCK_DETAIL_ROWS[integration.provider];
 
@@ -63,19 +63,22 @@ export default function IntegrationDetail() {
         </Button>
       </div>
 
-      {!stats && (
+      {stats.length === 0 && (
         <div className="mt-8 rounded-2xl border border-dashed border-ink-200 bg-white p-8 text-center">
           <p className="text-sm font-medium text-ink-700">No preview data available yet</p>
           <p className="mt-1 text-sm text-ink-400">A dedicated module for this integration hasn&rsquo;t been built yet.</p>
         </div>
       )}
 
-      {stats && (
+      {stats.length > 0 && (
         <>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {stats.map((stat) => (
               <div key={stat.label} className="rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
-                <p className="text-xs font-medium uppercase tracking-wide text-ink-400">{stat.label}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-xs font-medium uppercase tracking-wide text-ink-400">{stat.label}</p>
+                  {isLive && <span className="shrink-0 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Live</span>}
+                </div>
                 <p className="mt-2 text-3xl font-bold text-ink-900">{stat.value}</p>
               </div>
             ))}

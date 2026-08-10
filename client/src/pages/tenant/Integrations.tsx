@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { api, type IntegrationReadiness, type IntegrationStatus } from '../../lib/api.ts';
 import { Button } from '../../components/Button.tsx';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
-import { MOCK_INTEGRATION_DATA } from '../../content/mockIntegrationData.ts';
+import { getDisplayStats } from '../../content/mockIntegrationData.ts';
 import { groupByCategory } from '../../lib/integrationCategories.ts';
 
 const ERROR_MESSAGES: Record<string, string> = {
@@ -122,6 +122,7 @@ export default function Integrations() {
                 const readiness = integration.readiness;
                 const badge = READINESS_BADGE[readiness];
                 const isBusy = busy === integration.provider;
+                const { stats: displayStats, isLive } = getDisplayStats(integration);
 
                 return (
                   <div key={integration.provider} className="flex flex-col rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
@@ -208,13 +209,13 @@ export default function Integrations() {
                       <p className={`mt-3 text-xs ${testResult.ok ? 'text-emerald-600' : 'text-red-600'}`}>{testResult.message}</p>
                     )}
 
-                    {connected && MOCK_INTEGRATION_DATA[integration.provider] && (
-                      <div className="mt-4 rounded-xl border border-dashed border-ink-200 bg-ink-50 p-4">
-                        <p className="text-[11px] font-semibold uppercase tracking-wide text-ink-400">
-                          Sample preview — not live data
+                    {connected && displayStats.length > 0 && (
+                      <div className={`mt-4 rounded-xl border p-4 ${isLive ? 'border-emerald-100 bg-emerald-50/40' : 'border-dashed border-ink-200 bg-ink-50'}`}>
+                        <p className={`text-[11px] font-semibold uppercase tracking-wide ${isLive ? 'text-emerald-700' : 'text-ink-400'}`}>
+                          {isLive ? 'Live data' : 'Sample preview — not live data'}
                         </p>
                         <div className="mt-2 grid grid-cols-3 gap-3">
-                          {MOCK_INTEGRATION_DATA[integration.provider].map((stat) => (
+                          {displayStats.map((stat) => (
                             <div key={stat.label}>
                               <p className="text-base font-bold text-ink-900">{stat.value}</p>
                               <p className="text-[11px] text-ink-500">{stat.label}</p>
