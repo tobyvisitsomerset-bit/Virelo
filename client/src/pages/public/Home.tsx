@@ -252,7 +252,7 @@ export default function Home() {
           <SectionHeading
             eyebrow="See it in action"
             title="Everything your business runs on, in one place"
-            subtitle="Connect the tools you already use. Virelo becomes the single hub they all flow through."
+            subtitle="Connect once with secure, official OAuth logins — no API keys or developer credentials required. Virelo becomes the single hub everything flows through."
           />
           <div className="flex w-full flex-col items-center gap-4">
             <div className="flex flex-wrap justify-center gap-3">
@@ -309,27 +309,8 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Integrations */}
-      <section className="py-24">
-        <Container className="flex flex-col items-center gap-12">
-          <SectionHeading
-            eyebrow="Connects with your stack"
-            title="Works with the tools you already use"
-            subtitle="Connect once with secure, official OAuth logins — no API keys or developer credentials required."
-          />
-          <div className="grid w-full grid-cols-3 gap-6 sm:grid-cols-5">
-            {integrationLogos.map((logo) => (
-              <div key={logo.slug} className="flex flex-col items-center gap-3 rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
-                <BrandIcon name={logo.name} slug={logo.slug} />
-                <span className="text-xs font-medium text-ink-500">{logo.name}</span>
-              </div>
-            ))}
-          </div>
-        </Container>
-      </section>
-
       {/* Trust / security */}
-      <section className="bg-ink-50 py-16">
+      <section className="py-16">
         <Container>
           <div className="grid gap-8 rounded-2xl border border-ink-100 bg-white p-8 shadow-card sm:grid-cols-2 lg:grid-cols-4">
             {trustPoints.map((point) => {
@@ -351,7 +332,7 @@ export default function Home() {
       </section>
 
       {/* Why we built Virelo */}
-      <section className="py-24">
+      <section className="bg-ink-50 py-24">
         <Container className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
           <SectionHeading eyebrow="Why we built this" title="Why We Built Virelo" />
           <p className="text-lg leading-relaxed text-ink-600">{founderStory.body}</p>
@@ -369,7 +350,7 @@ export default function Home() {
       </section>
 
       {/* Marketing Health Check */}
-      <section className="bg-ink-50 py-24">
+      <section className="py-24">
         <Container className="flex flex-col items-center gap-16">
           <SectionHeading
             eyebrow="Free marketing health check"
@@ -381,7 +362,7 @@ export default function Home() {
       </section>
 
       {/* Pricing summary */}
-      <section className="py-24">
+      <section className="bg-ink-50 py-24">
         <Container className="flex flex-col items-center gap-16">
           <SectionHeading
             eyebrow="Simple pricing"
@@ -401,7 +382,7 @@ export default function Home() {
       </section>
 
       {/* FAQ summary */}
-      <section className="bg-ink-50 py-24">
+      <section className="py-24">
         <Container className="mx-auto max-w-3xl">
           <SectionHeading eyebrow="Questions" title="Frequently asked questions" />
           <div className="mt-12">

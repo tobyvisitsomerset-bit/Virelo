@@ -10,7 +10,7 @@ export const founderStory = {
     '8+ years in marketing & business operations',
     'Built from real operational challenges, not theory',
     'Founder-led support — direct access, not a queue',
-    'Built for SMEs juggling too many tools',
+    'Built for businesses juggling too many tools',
   ],
 };
 
