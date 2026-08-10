@@ -69,7 +69,19 @@ export async function fetchFacebookSyncData(userAccessToken: string): Promise<Fa
   const pages = await fetchFacebookPages(userAccessToken);
   const page = pages[0];
   if (!page) return null;
-  const posts = await fetchFacebookRecentPosts(page.id, page.access_token);
+  // Posts can fail independently of the page fetch above — e.g. Meta
+  // hasn't granted Advanced Access for pages_read_engagement yet, which
+  // gates the posts edge but not /me/accounts. Don't let that take down
+  // the follower-count sync that was already working; fall back to an
+  // empty post list, which the detail mapper below correctly renders as
+  // "no real detail" (so the UI falls back to its labeled mock preview)
+  // rather than erroring the whole sync.
+  let posts: FacebookPost[] = [];
+  try {
+    posts = await fetchFacebookRecentPosts(page.id, page.access_token);
+  } catch {
+    // swallow — see comment above
+  }
   return { page, posts };
 }
 
