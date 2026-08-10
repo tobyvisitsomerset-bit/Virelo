@@ -15,12 +15,12 @@ import type { OAuthProviderConfig } from '../types.js';
 //      Review even once the app itself and credentials exist — code can't
 //      detect review status, so this only shows as an informational note,
 //      not a hard block.
-//   3. Registered under the catalog key `facebook` for now. Instagram
-//      Business accounts ride on a linked Facebook Page rather than having
-//      their own login, so an `instagram` config isn't a copy of this one —
-//      it needs a page/account-picker step this engine doesn't have yet.
-//      Left unregistered (shows "Coming soon") until that UX is designed,
-//      rather than guessing at it here.
+//   3. Registered under the catalog key `facebook` — this is Facebook
+//      Pages specifically. Instagram has its own separate config
+//      (providers/instagram.ts, via Meta's newer "Instagram Business
+//      Login" product) rather than being a copy of this one, since it
+//      lets someone sign into Instagram directly instead of going through
+//      a linked Facebook Page.
 export const metaProvider: OAuthProviderConfig = {
   key: 'facebook',
   name: 'Facebook Pages',

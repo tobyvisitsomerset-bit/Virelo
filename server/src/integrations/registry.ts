@@ -4,6 +4,7 @@ import { xeroProvider } from './providers/xero.js';
 import { hubspotProvider } from './providers/hubspot.js';
 import { mailchimpProvider } from './providers/mailchimp.js';
 import { metaProvider } from './providers/meta.js';
+import { instagramProvider } from './providers/instagram.js';
 
 // The plug-in point. Adding a new standard OAuth2 provider is: write a
 // config in integrations/providers/, import it here, add one line. Nothing
@@ -15,6 +16,7 @@ const OAUTH_PROVIDER_CONFIGS: Record<string, OAuthProviderConfig> = {
   hubspot: hubspotProvider,
   mailchimp: mailchimpProvider,
   facebook: metaProvider,
+  instagram: instagramProvider,
 };
 
 export function getOAuthProviderConfig(providerKey: string): OAuthProviderConfig | undefined {

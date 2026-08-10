@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Logo.tsx';
+import { BrandIcon } from '../components/BrandIcon.tsx';
 import { SupportModeBanner } from '../components/SupportModeBanner.tsx';
 import {
   HomeIcon,
@@ -25,7 +26,10 @@ import { api, type IntegrationStatus } from '../lib/api.ts';
 import { groupByCategory, categorySlug } from '../lib/integrationCategories.ts';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };
-type NavGroup = { key: string; label: string; items: NavItem[] };
+// `to` is optional — most group headers (Dashboard/Manage/Activity) are
+// just a toggle, but a Toolkit category header is itself a real page (the
+// combined category view), so it doubles as a link.
+type NavGroup = { key: string; label: string; to?: string; icon?: ReactNode; items: NavItem[] };
 
 // One icon per Toolkit category — category is a string from the server
 // catalog, so this is a lookup with a safe fallback, not a strict union.
@@ -65,12 +69,13 @@ export function TenantLayout() {
     navigate('/login', { replace: true });
   }
 
-  // One flat nav item per category — but only once it has at least one
-  // connected integration, so nobody sees an empty "Social Media" toolkit
-  // entry for platforms they haven't set up. Links straight to that
-  // category's combined toolkit page (pages/tenant/ToolkitCategory.tsx),
-  // not to individual integrations — the Toolkit section is meant to feel
-  // like a set of business tools, not a list of connected apps.
+  // One collapsible group per category — but only once it has at least one
+  // connected integration, so nobody sees an empty "Social Media" group for
+  // platforms they haven't set up (Toolkit's own sidebar pattern). The
+  // group header links to that category's combined toolkit page
+  // (pages/tenant/ToolkitCategory.tsx); each connected app underneath
+  // links to its own integration detail page — a real tab with real apps
+  // nested inside it, not a flat list of category names.
   const connectedByCategory = groupByCategory(integrations.filter((i) => i.status === 'connected'));
 
   const groups: NavGroup[] = [
@@ -79,19 +84,17 @@ export function TenantLayout() {
       label: 'Dashboard',
       items: [{ to: '/tenant', label: 'Overview', icon: <HomeIcon />, end: true }],
     },
-    ...(connectedByCategory.length > 0
-      ? [
-          {
-            key: 'toolkit',
-            label: 'Toolkit',
-            items: connectedByCategory.map(([category]) => ({
-              to: `/tenant/toolkit/${categorySlug(category)}`,
-              label: category,
-              icon: CATEGORY_ICONS[category] ?? <GridIcon />,
-            })),
-          },
-        ]
-      : []),
+    ...connectedByCategory.map(([category, items]) => ({
+      key: `toolkit:${category}`,
+      label: category,
+      to: `/tenant/toolkit/${categorySlug(category)}`,
+      icon: CATEGORY_ICONS[category] ?? <GridIcon />,
+      items: items.map((integration) => ({
+        to: `/tenant/integrations/${integration.provider}`,
+        label: integration.name,
+        icon: <BrandIcon name={integration.name} slug={integration.iconSlug} size="sm" />,
+      })),
+    })),
     {
       key: 'manage',
       label: 'Manage',
@@ -125,14 +128,31 @@ export function TenantLayout() {
           <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
             {groups.map((group) => (
               <div key={group.key}>
-                <button
-                  type="button"
-                  onClick={() => toggleGroup(group.key)}
-                  className="flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-white hover:text-white/80"
-                >
-                  <span className="truncate">{group.label}</span>
-                  <ChevronRightIcon className={`shrink-0 transition-transform ${expanded[group.key] !== false ? 'rotate-90' : ''}`} />
-                </button>
+                <div className="flex w-full items-center gap-1 rounded-lg pr-1.5 text-[11px] font-semibold uppercase tracking-wide text-white">
+                  {group.to ? (
+                    <NavLink
+                      to={group.to}
+                      className={({ isActive }) =>
+                        `flex flex-1 items-center gap-2 truncate rounded-lg px-3 py-1.5 hover:bg-ink-800 hover:text-white ${
+                          isActive ? 'text-brand-400' : 'text-white/80'
+                        }`
+                      }
+                    >
+                      {group.icon && <span className="shrink-0 normal-case">{group.icon}</span>}
+                      <span className="truncate">{group.label}</span>
+                    </NavLink>
+                  ) : (
+                    <span className="flex-1 truncate px-3 py-1.5 text-white/80">{group.label}</span>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(group.key)}
+                    aria-label={expanded[group.key] !== false ? 'Collapse' : 'Expand'}
+                    className="shrink-0 rounded p-1 hover:bg-ink-800"
+                  >
+                    <ChevronRightIcon className={`transition-transform ${expanded[group.key] !== false ? 'rotate-90' : ''}`} />
+                  </button>
+                </div>
                 {expanded[group.key] !== false && (
                   <div className="mt-1 space-y-1">
                     {group.items.map((item) => (

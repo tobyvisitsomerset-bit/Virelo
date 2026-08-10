@@ -37,4 +37,6 @@ export const config = {
   mailchimpClientSecret: process.env.MAILCHIMP_CLIENT_SECRET,
   xeroClientId: process.env.XERO_CLIENT_ID,
   xeroClientSecret: process.env.XERO_CLIENT_SECRET,
+  instagramClientId: process.env.INSTAGRAM_CLIENT_ID,
+  instagramClientSecret: process.env.INSTAGRAM_CLIENT_SECRET,
 };

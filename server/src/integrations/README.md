@@ -153,16 +153,17 @@ to enable, not as a speculative wiring exercise now.
   scheduler (a Railway cron trigger, or an in-process interval) is real,
   separate future work.
 - **GA4 is the only provider with a real data-sync handler.** Xero,
-  HubSpot, Mailchimp, and Meta have real, registered *auth* configs but no
-  `DATA_SYNC_HANDLERS` entry yet — they'll connect and store tokens fine,
-  they just have nothing to report until someone builds their fetch
-  function and metric mapper.
-- **Facebook/Instagram are one config, not two.** Instagram Business rides
-  on a linked Facebook Page rather than having its own OAuth login. The
-  registry only has a `facebook` entry; wiring Instagram needs a
-  page/account-picker step this engine doesn't have a UX for yet — don't
-  assume registering an `instagram` config the same way as `facebook`
-  will work.
+  HubSpot, Mailchimp, Meta, and Instagram have real, registered *auth*
+  configs but no `DATA_SYNC_HANDLERS` entry yet — they'll connect and
+  store tokens fine, they just have nothing to report until someone
+  builds their fetch function and metric mapper.
+- **Facebook and Instagram are two separate configs, not one.** Instagram
+  uses Meta's newer "Instagram Business Login" product (`providers/instagram.ts`)
+  to sign in directly, rather than riding on a linked Facebook Page — a
+  different flow, different App ID/Secret, different scopes from
+  `providers/meta.ts`'s Facebook Pages config, even though both live under
+  the same Meta developer app. Neither has been exercised against a real
+  app yet; verify scopes/endpoints against Meta's current docs first.
 - **Stripe's OAuth ("Stripe Connect") is not the right tool for reading a
   tenant's own Stripe data** — it's designed for platforms connecting to
   *other people's* Stripe accounts, and requires Stripe's own platform
