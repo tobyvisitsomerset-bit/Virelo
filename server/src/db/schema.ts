@@ -26,6 +26,7 @@ export const requestStatusEnum = pgEnum('request_status', ['pending', 'approved'
 export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'expired', 'revoked']);
 export const supportSessionStatusEnum = pgEnum('support_session_status', ['active', 'ended']);
 export const integrationStatusEnum = pgEnum('integration_status', ['not_connected', 'connected', 'error', 'disabled']);
+export const syncStatusEnum = pgEnum('sync_status', ['success', 'error']);
 export const emailStatusEnum = pgEnum('email_status', ['sent', 'failed', 'pending']);
 export const moduleCatalogStatusEnum = pgEnum('module_catalog_status', ['planned', 'available']);
 export const subscriptionStatusEnum = pgEnum('subscription_status', ['trialing', 'active', 'past_due', 'canceled']);
@@ -221,6 +222,13 @@ export const integrations = pgTable(
     connectedBy: uuid('connected_by').references(() => users.id, { onDelete: 'set null' }),
     connectedAt: timestamp('connected_at', { withTimezone: true }),
     lastSyncedAt: timestamp('last_synced_at', { withTimezone: true }),
+    // Sync Engine foundation (see integrations/sync.ts) — records the
+    // outcome of the most recent sync attempt so the UI can show "last
+    // synced 2h ago" vs. "sync failed: <reason>" without a separate log
+    // table. A full history belongs in activity_logs (action:
+    // 'integration.sync_failed' etc.), not duplicated here.
+    lastSyncStatus: syncStatusEnum('last_sync_status'),
+    lastSyncError: text('last_sync_error'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

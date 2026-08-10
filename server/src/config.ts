@@ -25,4 +25,16 @@ export const config = {
   tokenEncryptionKey: process.env.TOKEN_ENCRYPTION_KEY || '',
   googleOAuthClientId: process.env.GOOGLE_OAUTH_CLIENT_ID,
   googleOAuthClientSecret: process.env.GOOGLE_OAUTH_CLIENT_SECRET,
+  // Placeholder providers (see integrations/providers/) — undefined until
+  // Toby registers the developer app and sets these on Railway. Each
+  // provider's readiness status (integrations/readiness.ts) reports
+  // "requires_credentials" until both halves of a pair are set.
+  metaClientId: process.env.META_CLIENT_ID,
+  metaClientSecret: process.env.META_CLIENT_SECRET,
+  hubspotClientId: process.env.HUBSPOT_CLIENT_ID,
+  hubspotClientSecret: process.env.HUBSPOT_CLIENT_SECRET,
+  mailchimpClientId: process.env.MAILCHIMP_CLIENT_ID,
+  mailchimpClientSecret: process.env.MAILCHIMP_CLIENT_SECRET,
+  xeroClientId: process.env.XERO_CLIENT_ID,
+  xeroClientSecret: process.env.XERO_CLIENT_SECRET,
 };

@@ -236,6 +236,15 @@ export type TenantSubscription = {
   plan: SubscriptionPlan;
 };
 
+export type IntegrationReadiness =
+  | 'coming_soon'
+  | 'requires_credentials'
+  | 'requires_approval'
+  | 'ready'
+  | 'connected'
+  | 'error'
+  | 'expired';
+
 export type IntegrationStatus = {
   provider: string;
   name: string;
@@ -247,6 +256,8 @@ export type IntegrationStatus = {
   accountLabel: string | null;
   connectedAt: string | null;
   lastSyncedAt: string | null;
+  lastSyncError: string | null;
+  readiness: IntegrationReadiness;
 };
 
 export type TenantModule = {
