@@ -2,7 +2,6 @@ import { Button } from '../../components/Button.tsx';
 import { Container } from '../../components/Container.tsx';
 import { SectionHeading } from '../../components/SectionHeading.tsx';
 import { FeatureCard } from '../../components/FeatureCard.tsx';
-import { TestimonialCard } from '../../components/TestimonialCard.tsx';
 import { PricingCard } from '../../components/PricingCard.tsx';
 import { FaqAccordion } from '../../components/FaqAccordion.tsx';
 import { ScreenshotPlaceholder } from '../../components/ScreenshotPlaceholder.tsx';
@@ -30,6 +29,7 @@ import {
 } from '../../components/icons.tsx';
 import {
   heroBenefits,
+  founderStory,
   painPoints,
   whyChooseVirelo,
   howItWorksSteps,
@@ -40,7 +40,6 @@ import {
   costStackItems,
   costStackVirelo,
   trustPoints,
-  testimonials,
   pricingPlans,
   faqEntries,
   type OutcomeIcon,
@@ -351,13 +350,19 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Testimonials */}
+      {/* Why we built Virelo */}
       <section className="py-24">
-        <Container className="flex flex-col items-center gap-16">
-          <SectionHeading eyebrow="Trusted by teams" title="What early customers are saying" />
-          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {testimonials.map((testimonial) => (
-              <TestimonialCard key={testimonial.name} {...testimonial} />
+        <Container className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
+          <SectionHeading eyebrow="Why we built this" title="Why We Built Virelo" />
+          <p className="text-lg leading-relaxed text-ink-600">{founderStory.body}</p>
+          <div className="grid w-full gap-4 sm:grid-cols-2">
+            {founderStory.credentials.map((item) => (
+              <div key={item} className="flex items-center gap-2.5 rounded-lg border border-ink-100 bg-white px-4 py-3 text-left text-sm text-ink-700 shadow-card">
+                <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white">
+                  <CheckIcon className="h-3 w-3" />
+                </span>
+                {item}
+              </div>
             ))}
           </div>
         </Container>

@@ -4,6 +4,16 @@ import type { FaqEntry } from '../components/FaqAccordion.tsx';
 
 export type FeatureIcon = 'audit' | 'analytics' | 'crm' | 'task' | 'automation' | 'ai' | 'website' | 'megaphone' | 'mail';
 
+export const founderStory = {
+  body: 'After years spent jumping between dashboards, spreadsheets, marketing platforms and reporting tools, one thing became clear: businesses don’t need more software — they need fewer disconnected systems. Virelo brings everything together in one place, helping businesses save time, reduce costs and make better decisions without the complexity of managing dozens of different tools.',
+  credentials: [
+    '8+ years in marketing & business operations',
+    'Built from real operational challenges, not theory',
+    'Founder-led support — direct access, not a queue',
+    'Built for SMEs juggling too many tools',
+  ],
+};
+
 export const heroBenefits: string[] = [
   'Save staff hours through automation',
   'Reduce agency and software costs',
