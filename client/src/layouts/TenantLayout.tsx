@@ -1,22 +1,51 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { Logo } from '../components/Logo.tsx';
-import { BrandIcon } from '../components/BrandIcon.tsx';
 import { SupportModeBanner } from '../components/SupportModeBanner.tsx';
-import { HomeIcon, TaskIcon, UsersIcon, PlugIcon, GridIcon, ActivityIcon, LifeBuoyIcon, CreditCardIcon, GearIcon, ChevronRightIcon } from '../components/icons.tsx';
+import {
+  HomeIcon,
+  TaskIcon,
+  UsersIcon,
+  PlugIcon,
+  GridIcon,
+  ActivityIcon,
+  LifeBuoyIcon,
+  CreditCardIcon,
+  GearIcon,
+  ChevronRightIcon,
+  AnalyticsIcon,
+  MegaphoneIcon,
+  MailIcon,
+  CrmIcon,
+  AuditIcon,
+  ClockIcon,
+} from '../components/icons.tsx';
 import { useAuth } from '../lib/auth.tsx';
-import { api, type IntegrationStatus, type Tenant } from '../lib/api.ts';
-import { groupByCategory } from '../lib/integrationCategories.ts';
+import { api, type IntegrationStatus } from '../lib/api.ts';
+import { groupByCategory, categorySlug } from '../lib/integrationCategories.ts';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };
 type NavGroup = { key: string; label: string; items: NavItem[] };
+
+// One icon per Toolkit category — category is a string from the server
+// catalog, so this is a lookup with a safe fallback, not a strict union.
+const CATEGORY_ICONS: Record<string, ReactNode> = {
+  'Website & Analytics': <AnalyticsIcon />,
+  'Social Media': <MegaphoneIcon />,
+  'Email Marketing': <MailIcon />,
+  'CRM & Leads': <CrmIcon />,
+  'E-commerce': <GridIcon />,
+  'Payments & Revenue': <CreditCardIcon />,
+  Finance: <AuditIcon />,
+  Productivity: <TaskIcon />,
+  Bookings: <ClockIcon />,
+};
 
 export function TenantLayout() {
   const { user, supportSession, logout } = useAuth();
   const navigate = useNavigate();
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
-  const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({ general: true, business: true, data: true, administration: true });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({ dashboard: true, toolkit: true, manage: true, activity: true });
 
   // A platform_owner only ever reaches this layout while in an active
   // Support Mode session (see App.tsx's RouteGuard) — treat them as
@@ -25,7 +54,6 @@ export function TenantLayout() {
 
   useEffect(() => {
     api.tenantIntegrations().then((result) => setIntegrations(result.integrations));
-    api.tenantOverview().then((result) => setTenant(result.tenant));
   }, []);
 
   function toggleGroup(key: string) {
@@ -37,50 +65,51 @@ export function TenantLayout() {
     navigate('/login', { replace: true });
   }
 
+  // One flat nav item per category — but only once it has at least one
+  // connected integration, so nobody sees an empty "Social Media" toolkit
+  // entry for platforms they haven't set up. Links straight to that
+  // category's combined toolkit page (pages/tenant/ToolkitCategory.tsx),
+  // not to individual integrations — the Toolkit section is meant to feel
+  // like a set of business tools, not a list of connected apps.
   const connectedByCategory = groupByCategory(integrations.filter((i) => i.status === 'connected'));
 
   const groups: NavGroup[] = [
     {
-      key: 'general',
-      label: tenant?.name ?? 'Your business',
+      key: 'dashboard',
+      label: 'Dashboard',
+      items: [{ to: '/tenant', label: 'Overview', icon: <HomeIcon />, end: true }],
+    },
+    ...(connectedByCategory.length > 0
+      ? [
+          {
+            key: 'toolkit',
+            label: 'Toolkit',
+            items: connectedByCategory.map(([category]) => ({
+              to: `/tenant/toolkit/${categorySlug(category)}`,
+              label: category,
+              icon: CATEGORY_ICONS[category] ?? <GridIcon />,
+            })),
+          },
+        ]
+      : []),
+    {
+      key: 'manage',
+      label: 'Manage',
       items: [
-        { to: '/tenant', label: 'Overview', icon: <HomeIcon />, end: true },
+        { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
+        { to: '/tenant/modules', label: 'App Store', icon: <GridIcon /> },
+        { to: '/tenant/users', label: 'Users', icon: <UsersIcon /> },
+        { to: '/tenant/billing', label: 'Billing', icon: <CreditCardIcon /> },
+        ...(isAdminEquivalent ? [{ to: '/tenant/settings', label: 'Settings', icon: <GearIcon /> }] : []),
         { to: '/tenant/onboarding', label: 'Onboarding', icon: <TaskIcon /> },
       ],
     },
-    // One collapsible group per category — but only once it has at least
-    // one connected integration, so nobody sees an empty "Social Media"
-    // group for platforms they haven't set up (same rule as Overview).
-    ...connectedByCategory.map(([category, items]) => ({
-      key: `category:${category}`,
-      label: category,
-      items: items.map((integration) => ({
-        to: `/tenant/integrations/${integration.provider}`,
-        label: integration.name,
-        icon: <BrandIcon name={integration.name} slug={integration.iconSlug} size="sm" />,
-      })),
-    })),
     {
-      key: 'business',
-      label: 'Business',
-      items: [{ to: '/tenant/modules', label: 'App Store', icon: <GridIcon /> }],
-    },
-    {
-      key: 'data',
-      label: 'Data',
+      key: 'activity',
+      label: 'Activity',
       items: [
-        { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
         { to: '/tenant/activity-logs', label: 'Activity logs', icon: <ActivityIcon /> },
-      ],
-    },
-    {
-      key: 'administration',
-      label: 'Administration',
-      items: [
-        { to: '/tenant/users', label: 'Users', icon: <UsersIcon /> },
         { to: '/tenant/support-history', label: 'Support history', icon: <LifeBuoyIcon /> },
-        { to: '/tenant/billing', label: 'Billing', icon: <CreditCardIcon /> },
-        ...(isAdminEquivalent ? [{ to: '/tenant/settings', label: 'Settings', icon: <GearIcon /> }] : []),
       ],
     },
   ];

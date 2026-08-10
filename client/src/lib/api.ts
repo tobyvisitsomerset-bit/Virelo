@@ -258,6 +258,8 @@ export type IntegrationStatus = {
   lastSyncedAt: string | null;
   lastSyncError: string | null;
   readiness: IntegrationReadiness;
+  requiredScopes: string[] | null;
+  requiresProviderApproval: boolean;
 };
 
 export type TenantModule = {

@@ -27,6 +27,8 @@ export async function listIntegrationsForTenant(tenantId: string) {
       lastSyncedAt: existing?.lastSyncedAt ?? null,
       lastSyncError: existing?.lastSyncError ?? null,
       readiness: computeReadiness(providerConfig, existing),
+      requiredScopes: providerConfig?.scopes.length ? providerConfig.scopes : null,
+      requiresProviderApproval: providerConfig?.requiresProviderApproval ?? false,
     };
   });
 }

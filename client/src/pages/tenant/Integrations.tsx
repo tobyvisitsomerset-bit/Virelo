@@ -146,6 +146,14 @@ export default function Integrations() {
                         {readiness === 'requires_approval' && (
                           <p className="mt-1 text-xs text-amber-600">May require additional approval from {integration.name} before it works fully.</p>
                         )}
+                        {integration.oauthSupported && (
+                          <p className="mt-2 text-[11px] text-ink-400">
+                            Secured via official OAuth — no API keys or passwords needed from you.
+                            {integration.requiredScopes && integration.requiredScopes.length > 0 && (
+                              <> Requests: {integration.requiredScopes.filter((s) => !['openid', 'email', 'profile'].includes(s)).join(', ')}.</>
+                            )}
+                          </p>
+                        )}
                       </div>
                     </div>
 

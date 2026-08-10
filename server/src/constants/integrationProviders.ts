@@ -9,23 +9,29 @@
 // `iconSlug` is a simpleicons.org slug (served from cdn.simpleicons.org,
 // no bundled dependency) — omitted where that brand has no icon there,
 // in which case the client falls back to a monogram badge.
+//
+// Category names double as the tenant portal's "Toolkit" section names
+// (client/src/lib/integrationCategories.ts) — a connected integration's
+// category is what unlocks that Toolkit section, so these strings are
+// user-facing, not just internal grouping labels.
 export type IntegrationCategory =
-  | 'Marketing & Website'
+  | 'Website & Analytics'
   | 'Social Media'
   | 'Email Marketing'
-  | 'CRM & Sales'
-  | 'Ecommerce'
+  | 'CRM & Leads'
+  | 'E-commerce'
+  | 'Payments & Revenue'
+  | 'Finance'
   | 'Productivity'
-  | 'Bookings'
-  | 'Accounting';
+  | 'Bookings';
 
 export const INTEGRATION_PROVIDERS = [
-  // Marketing & Website
-  { key: 'ga4', name: 'Google Analytics 4', description: 'Traffic and engagement analytics.', category: 'Marketing & Website', iconSlug: 'googleanalytics' },
-  { key: 'searchconsole', name: 'Google Search Console', description: 'Search performance and indexing.', category: 'Marketing & Website', iconSlug: 'googlesearchconsole' },
-  { key: 'clarity', name: 'Microsoft Clarity', description: 'Heatmaps and session recordings.', category: 'Marketing & Website', iconSlug: undefined },
-  { key: 'ahrefs', name: 'Ahrefs', description: 'SEO and backlink analysis.', category: 'Marketing & Website', iconSlug: undefined },
-  { key: 'semrush', name: 'Semrush', description: 'SEO, content, and competitor research.', category: 'Marketing & Website', iconSlug: 'semrush' },
+  // Website & Analytics
+  { key: 'ga4', name: 'Google Analytics 4', description: 'Traffic and engagement analytics.', category: 'Website & Analytics', iconSlug: 'googleanalytics' },
+  { key: 'searchconsole', name: 'Google Search Console', description: 'Search performance and indexing.', category: 'Website & Analytics', iconSlug: 'googlesearchconsole' },
+  { key: 'clarity', name: 'Microsoft Clarity', description: 'Heatmaps and session recordings.', category: 'Website & Analytics', iconSlug: undefined },
+  { key: 'ahrefs', name: 'Ahrefs', description: 'SEO and backlink analysis.', category: 'Website & Analytics', iconSlug: undefined },
+  { key: 'semrush', name: 'Semrush', description: 'SEO, content, and competitor research.', category: 'Website & Analytics', iconSlug: 'semrush' },
 
   // Social Media
   { key: 'facebook', name: 'Facebook Pages', description: 'Page stats and post performance.', category: 'Social Media', iconSlug: 'facebook' },
@@ -41,15 +47,20 @@ export const INTEGRATION_PROVIDERS = [
   { key: 'brevo', name: 'Brevo', description: 'Email, SMS, and marketing automation.', category: 'Email Marketing', iconSlug: 'brevo' },
   { key: 'constantcontact', name: 'Constant Contact', description: 'Email marketing and campaigns.', category: 'Email Marketing', iconSlug: undefined },
 
-  // CRM & Sales
-  { key: 'hubspot', name: 'HubSpot', description: 'CRM, marketing, and sales.', category: 'CRM & Sales', iconSlug: 'hubspot' },
-  { key: 'salesforce', name: 'Salesforce', description: 'CRM and sales pipeline.', category: 'CRM & Sales', iconSlug: undefined },
-  { key: 'zoho', name: 'Zoho', description: 'CRM and business apps.', category: 'CRM & Sales', iconSlug: 'zoho' },
+  // CRM & Leads
+  { key: 'hubspot', name: 'HubSpot', description: 'CRM, marketing, and sales.', category: 'CRM & Leads', iconSlug: 'hubspot' },
+  { key: 'salesforce', name: 'Salesforce', description: 'CRM and sales pipeline.', category: 'CRM & Leads', iconSlug: undefined },
+  { key: 'zoho', name: 'Zoho', description: 'CRM and business apps.', category: 'CRM & Leads', iconSlug: 'zoho' },
 
-  // Ecommerce
-  { key: 'shopify', name: 'Shopify', description: 'Store, orders, and products.', category: 'Ecommerce', iconSlug: 'shopify' },
-  { key: 'woocommerce', name: 'WooCommerce', description: 'Store, orders, and products.', category: 'Ecommerce', iconSlug: 'woocommerce' },
-  { key: 'stripe', name: 'Stripe', description: 'Payments and subscriptions.', category: 'Ecommerce', iconSlug: 'stripe' },
+  // E-commerce
+  { key: 'shopify', name: 'Shopify', description: 'Store, orders, and products.', category: 'E-commerce', iconSlug: 'shopify' },
+  { key: 'woocommerce', name: 'WooCommerce', description: 'Store, orders, and products.', category: 'E-commerce', iconSlug: 'woocommerce' },
+
+  // Payments & Revenue
+  { key: 'stripe', name: 'Stripe', description: 'Payments and subscriptions.', category: 'Payments & Revenue', iconSlug: 'stripe' },
+
+  // Finance
+  { key: 'xero', name: 'Xero', description: 'Accounting and invoicing.', category: 'Finance', iconSlug: 'xero' },
 
   // Productivity
   { key: 'microsoft365', name: 'Microsoft 365', description: 'Email, calendar, and files.', category: 'Productivity', iconSlug: undefined },
@@ -63,9 +74,6 @@ export const INTEGRATION_PROVIDERS = [
   { key: 'expedia', name: 'Expedia', description: 'Reservations and listings.', category: 'Bookings', iconSlug: 'expedia' },
   { key: 'tripadvisor', name: 'Tripadvisor', description: 'Reviews and listings.', category: 'Bookings', iconSlug: 'tripadvisor' },
   { key: 'eventbrite', name: 'Eventbrite', description: 'Events and ticketing.', category: 'Bookings', iconSlug: undefined },
-
-  // Accounting (pre-existing, kept from the original catalog)
-  { key: 'xero', name: 'Xero', description: 'Accounting and invoicing.', category: 'Accounting', iconSlug: 'xero' },
 ] as const satisfies readonly {
   key: string;
   name: string;

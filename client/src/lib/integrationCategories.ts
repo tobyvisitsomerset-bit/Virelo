@@ -1,15 +1,27 @@
 import type { IntegrationStatus } from './api.ts';
 
 export const CATEGORY_ORDER = [
-  'Marketing & Website',
+  'Website & Analytics',
   'Social Media',
   'Email Marketing',
-  'CRM & Sales',
-  'Ecommerce',
+  'CRM & Leads',
+  'E-commerce',
+  'Payments & Revenue',
+  'Finance',
   'Productivity',
   'Bookings',
-  'Accounting',
 ];
+
+// URL-safe slug for a category, used by the Toolkit category pages
+// (routes/tenant/toolkit/:category). Kept alongside CATEGORY_ORDER since
+// both need to agree on the same set of category strings.
+export function categorySlug(category: string): string {
+  return category.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+export function categoryFromSlug(slug: string): string | undefined {
+  return CATEGORY_ORDER.find((category) => categorySlug(category) === slug);
+}
 
 export function groupByCategory(integrations: IntegrationStatus[]): [string, IntegrationStatus[]][] {
   const groups = new Map<string, IntegrationStatus[]>();
