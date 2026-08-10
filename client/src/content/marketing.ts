@@ -67,6 +67,17 @@ export const howItWorksSteps: { title: string; body: string }[] = [
   },
 ];
 
+export const hubDiagramOutputs: string[] = ['Insights', 'Automation', 'Reporting', 'AI', 'Growth'];
+
+export type UseCaseIcon = 'megaphone' | 'grid' | 'users' | 'automation';
+
+export const useCases: { icon: UseCaseIcon; audience: string; body: string }[] = [
+  { icon: 'megaphone', audience: 'Marketing Teams', body: 'Track marketing ROI and campaign performance across every channel.' },
+  { icon: 'grid', audience: 'Business Owners', body: 'See your whole business performance in one place, without chasing reports.' },
+  { icon: 'users', audience: 'Agencies', body: 'Manage multiple client accounts and reporting from a single platform.' },
+  { icon: 'automation', audience: 'Operations Teams', body: 'Automate repetitive processes and free up time for higher-value work.' },
+];
+
 export const homeFeatures: { icon: FeatureIcon; title: string; description: string }[] = [
   {
     icon: 'analytics',

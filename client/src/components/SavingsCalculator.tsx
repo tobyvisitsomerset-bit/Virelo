@@ -7,9 +7,14 @@ import { useState } from 'react';
 const AUTOMATION_SAVINGS_RATE = 0.4;
 const WEEKS_PER_MONTH = 4.33;
 const WEEKS_PER_YEAR = 52;
+const HOURS_PER_WORKING_WEEK = 40;
 
 function formatCurrency(value: number) {
   return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(value);
+}
+
+function formatNumber(value: number, maximumFractionDigits = 0) {
+  return new Intl.NumberFormat('en-GB', { maximumFractionDigits }).format(value);
 }
 
 function NumberField({
@@ -48,9 +53,12 @@ export function SavingsCalculator() {
   const [hourlyCost, setHourlyCost] = useState(20);
   const [hoursPerWeek, setHoursPerWeek] = useState(6);
 
-  const weeklySavings = teamSize * hourlyCost * hoursPerWeek * AUTOMATION_SAVINGS_RATE;
+  const weeklyHoursSaved = teamSize * hoursPerWeek * AUTOMATION_SAVINGS_RATE;
+  const weeklySavings = weeklyHoursSaved * hourlyCost;
   const monthlySavings = weeklySavings * WEEKS_PER_MONTH;
   const annualSavings = weeklySavings * WEEKS_PER_YEAR;
+  const annualHoursSaved = weeklyHoursSaved * WEEKS_PER_YEAR;
+  const workingWeeksRecovered = annualHoursSaved / HOURS_PER_WORKING_WEEK;
 
   return (
     <div className="grid w-full gap-8 rounded-3xl border border-ink-100 bg-white p-8 shadow-card lg:grid-cols-2 lg:p-12">
@@ -85,8 +93,15 @@ export function SavingsCalculator() {
             <p className="mt-1 text-xs text-ink-400">Annually</p>
           </div>
         </div>
+        <p className="text-sm font-medium text-white">
+          That&rsquo;s also{' '}
+          <span className="text-brand-500">{formatNumber(annualHoursSaved)} staff hours</span> —{' '}
+          <span className="text-brand-500">{formatNumber(workingWeeksRecovered, 1)} working weeks</span> — given back to your
+          team every year.
+        </p>
         <p className="text-[11px] leading-relaxed text-ink-500">
-          Estimate assumes Virelo automation removes roughly 40% of manual reporting and admin time. Actual savings vary by business.
+          Estimate assumes Virelo automation removes roughly 40% of manual reporting and admin time, based on a 40-hour working
+          week. Actual savings vary by business.
         </p>
       </div>
     </div>

@@ -33,6 +33,8 @@ import {
   painPoints,
   whyChooseVirelo,
   howItWorksSteps,
+  hubDiagramOutputs,
+  useCases,
   homeFeatures,
   integrationLogos,
   costStackItems,
@@ -43,6 +45,7 @@ import {
   faqEntries,
   type OutcomeIcon,
   type TrustIcon,
+  type UseCaseIcon,
 } from '../../content/marketing.ts';
 
 const featureIcons = {
@@ -69,6 +72,13 @@ const trustIcons: Record<TrustIcon, typeof ShieldIcon> = {
   lock: LockIcon,
   audit: AuditIcon,
   users: UsersIcon,
+};
+
+const useCaseIcons: Record<UseCaseIcon, typeof GridIcon> = {
+  megaphone: MegaphoneIcon,
+  grid: GridIcon,
+  users: UsersIcon,
+  automation: AutomationIcon,
 };
 
 const costStackTotal = costStackItems.reduce((sum, item) => sum + item.monthlyCost, 0);
@@ -214,7 +224,7 @@ export default function Home() {
       </section>
 
       {/* What is Virelo / how it works */}
-      <section className="bg-ink-50 py-24">
+      <section className="py-24">
         <Container className="flex flex-col items-center gap-16">
           <SectionHeading
             eyebrow="What is Virelo?"
@@ -237,6 +247,39 @@ export default function Home() {
         </Container>
       </section>
 
+      {/* Everything in one place — visual hub diagram */}
+      <section className="bg-ink-50 py-24">
+        <Container className="flex flex-col items-center gap-12">
+          <SectionHeading
+            eyebrow="See it in action"
+            title="Everything your business runs on, in one place"
+            subtitle="Connect the tools you already use. Virelo becomes the single hub they all flow through."
+          />
+          <div className="flex w-full flex-col items-center gap-4">
+            <div className="flex flex-wrap justify-center gap-3">
+              {integrationLogos.slice(0, 8).map((logo) => (
+                <div key={logo.slug} className="flex items-center gap-2 rounded-full border border-ink-100 bg-white py-2 pl-2 pr-4 shadow-card">
+                  <BrandIcon name={logo.name} slug={logo.slug} size="sm" />
+                  <span className="text-xs font-medium text-ink-600">{logo.name}</span>
+                </div>
+              ))}
+            </div>
+            <ArrowRightIcon className="h-6 w-6 rotate-90 text-ink-300" />
+            <div className="rounded-2xl bg-ink-900 px-10 py-5 text-xl font-bold tracking-tight text-white shadow-lg">
+              VIRELO
+            </div>
+            <ArrowRightIcon className="h-6 w-6 rotate-90 text-ink-300" />
+            <div className="flex flex-wrap justify-center gap-3">
+              {hubDiagramOutputs.map((output) => (
+                <span key={output} className="rounded-full bg-brand-50 px-4 py-2 text-sm font-medium text-brand-700">
+                  {output}
+                </span>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
       {/* Features */}
       <section className="py-24">
         <Container className="flex flex-col items-center gap-16">
@@ -254,8 +297,21 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Integrations */}
+      {/* Use cases */}
       <section className="bg-ink-50 py-24">
+        <Container className="flex flex-col items-center gap-16">
+          <SectionHeading eyebrow="Who it's for" title="What can Virelo help you do?" />
+          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {useCases.map((item) => {
+              const Icon = useCaseIcons[item.icon];
+              return <FeatureCard key={item.audience} icon={<Icon />} title={item.audience} description={item.body} />;
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* Integrations */}
+      <section className="py-24">
         <Container className="flex flex-col items-center gap-12">
           <SectionHeading
             eyebrow="Connects with your stack"
@@ -274,7 +330,7 @@ export default function Home() {
       </section>
 
       {/* Trust / security */}
-      <section className="py-16">
+      <section className="bg-ink-50 py-16">
         <Container>
           <div className="grid gap-8 rounded-2xl border border-ink-100 bg-white p-8 shadow-card sm:grid-cols-2 lg:grid-cols-4">
             {trustPoints.map((point) => {
@@ -320,7 +376,7 @@ export default function Home() {
       </section>
 
       {/* Pricing summary */}
-      <section className="bg-ink-50 py-24">
+      <section className="py-24">
         <Container className="flex flex-col items-center gap-16">
           <SectionHeading
             eyebrow="Simple pricing"
@@ -340,7 +396,7 @@ export default function Home() {
       </section>
 
       {/* FAQ summary */}
-      <section className="py-24">
+      <section className="bg-ink-50 py-24">
         <Container className="mx-auto max-w-3xl">
           <SectionHeading eyebrow="Questions" title="Frequently asked questions" />
           <div className="mt-12">
