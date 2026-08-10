@@ -5,7 +5,7 @@ import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { Button } from '../../components/Button.tsx';
-import { getDisplayStats, MOCK_DETAIL_ROWS, MOCK_TREND_DATA } from '../../content/mockIntegrationData.ts';
+import { getDisplayDetail, getDisplayStats, MOCK_TREND_DATA } from '../../content/mockIntegrationData.ts';
 
 export default function IntegrationDetail() {
   const { provider } = useParams<{ provider: string }>();
@@ -36,7 +36,7 @@ export default function IntegrationDetail() {
 
   const { stats, isLive } = getDisplayStats(integration);
   const trend = MOCK_TREND_DATA[integration.provider];
-  const detail = MOCK_DETAIL_ROWS[integration.provider];
+  const detail = getDisplayDetail(integration);
 
   async function handleDisconnect() {
     await api.disconnectIntegration(integration!.provider);
@@ -112,8 +112,13 @@ export default function IntegrationDetail() {
 
           {detail && (
             <div className="mt-6 overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
-              <div className="border-b border-ink-100 px-6 py-4">
+              <div className="flex items-center gap-2 border-b border-ink-100 px-6 py-4">
                 <p className="text-sm font-semibold text-ink-900">{detail.title}</p>
+                {detail.isLive ? (
+                  <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Live</span>
+                ) : (
+                  <span className="rounded-full bg-ink-50 px-2 py-0.5 text-[10px] font-medium text-ink-400">Sample preview — not live data</span>
+                )}
               </div>
               <table className="w-full text-left text-sm">
                 <thead>
@@ -126,8 +131,8 @@ export default function IntegrationDetail() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-ink-100">
-                  {detail.rows.map((row) => (
-                    <tr key={row.primary}>
+                  {detail.rows.map((row, i) => (
+                    <tr key={i}>
                       <td className="px-6 py-3 text-ink-900">{row.primary}</td>
                       <td className="px-6 py-3 text-ink-500">{row.secondary}</td>
                       <td className="px-6 py-3 font-semibold text-ink-900">{row.value}</td>

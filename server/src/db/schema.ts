@@ -237,6 +237,10 @@ export const integrations = pgTable(
     // once. Left untouched on a failed sync, so the UI can keep showing
     // the last known-good numbers rather than blanking out.
     lastMetrics: jsonb('last_metrics'),
+    // Same "single latest snapshot" pattern as lastMetrics, but for a small
+    // detail table (top posts, recent campaigns) instead of scalar
+    // numbers — see integrations/metrics.ts's DetailTable.
+    lastDetailRows: jsonb('last_detail_rows'),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
   },

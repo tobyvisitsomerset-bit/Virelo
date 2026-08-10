@@ -1,6 +1,6 @@
 import { config } from '../../config.js';
 import type { OAuthProviderConfig } from '../types.js';
-import { registerMetricMapper, type NormalizedMetric, CANONICAL_METRIC_LABELS } from '../metrics.js';
+import { registerMetricMapper, registerDetailMapper, type NormalizedMetric, type DetailTable, CANONICAL_METRIC_LABELS } from '../metrics.js';
 
 // Meta (Facebook Pages / Instagram) diverges from the standard in ways
 // worth knowing before wiring this up for real:
@@ -33,6 +33,8 @@ import { registerMetricMapper, type NormalizedMetric, CANONICAL_METRIC_LABELS } 
 //      than one Page.
 
 type FacebookPage = { id: string; name: string; access_token: string; followers_count?: number };
+type FacebookPost = { id: string; message?: string; created_time: string; likes?: { summary?: { total_count?: number } } };
+export type FacebookSyncData = { page: FacebookPage; posts: FacebookPost[] } | null;
 
 export async function fetchFacebookPages(userAccessToken: string): Promise<FacebookPage[]> {
   const res = await fetch(
@@ -48,13 +50,59 @@ export async function fetchFacebookAccountLabel(userAccessToken: string): Promis
   return pages[0]?.name ?? null;
 }
 
+// The Page's own recent posts, with a like count each — real content tied
+// to the specific page the customer connected, not a canned example.
+// Deliberately using `likes.summary(true)` rather than the `insights` edge
+// for reach/impressions: insights requires additional Advanced Access
+// review on top of pages_read_engagement, while like counts on a Page's
+// own posts are available with the Standard Access we already request.
+export async function fetchFacebookRecentPosts(pageId: string, pageAccessToken: string, limit = 3): Promise<FacebookPost[]> {
+  const res = await fetch(
+    `https://graph.facebook.com/v19.0/${pageId}/posts?fields=message,created_time,likes.summary(true)&limit=${limit}&access_token=${encodeURIComponent(pageAccessToken)}`
+  );
+  if (!res.ok) throw new Error(`Facebook posts fetch failed: ${res.status} ${await res.text()}`);
+  const data = (await res.json()) as { data?: FacebookPost[] };
+  return data.data ?? [];
+}
+
+export async function fetchFacebookSyncData(userAccessToken: string): Promise<FacebookSyncData> {
+  const pages = await fetchFacebookPages(userAccessToken);
+  const page = pages[0];
+  if (!page) return null;
+  const posts = await fetchFacebookRecentPosts(page.id, page.access_token);
+  return { page, posts };
+}
+
 export function mapFacebookMetrics(raw: unknown): NormalizedMetric[] {
-  const pages = raw as FacebookPage[];
-  const page = pages?.[0];
-  if (!page || typeof page.followers_count !== 'number') return [];
-  return [{ key: 'audience', label: CANONICAL_METRIC_LABELS.audience, sourceLabel: 'Page followers', value: page.followers_count, provider: 'facebook' }];
+  const data = raw as FacebookSyncData;
+  if (!data || typeof data.page.followers_count !== 'number') return [];
+  return [
+    { key: 'audience', label: CANONICAL_METRIC_LABELS.audience, sourceLabel: 'Page followers', value: data.page.followers_count, provider: 'facebook' },
+  ];
 }
 registerMetricMapper('facebook', mapFacebookMetrics);
+
+function relativeDate(iso: string): string {
+  const days = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / (24 * 60 * 60 * 1000)));
+  if (days === 0) return 'today';
+  if (days === 1) return '1 day ago';
+  return `${days} days ago`;
+}
+
+export function mapFacebookDetailTable(raw: unknown): DetailTable | null {
+  const data = raw as FacebookSyncData;
+  if (!data || data.posts.length === 0) return null;
+  return {
+    title: 'Recent posts',
+    columns: ['Post', 'Published', 'Likes'],
+    rows: data.posts.map((post) => ({
+      primary: post.message ? (post.message.length > 60 ? `${post.message.slice(0, 60)}…` : post.message) : '(No text)',
+      secondary: relativeDate(post.created_time),
+      value: (post.likes?.summary?.total_count ?? 0).toLocaleString('en-GB'),
+    })),
+  };
+}
+registerDetailMapper('facebook', mapFacebookDetailTable);
 
 export const metaProvider: OAuthProviderConfig = {
   key: 'facebook',

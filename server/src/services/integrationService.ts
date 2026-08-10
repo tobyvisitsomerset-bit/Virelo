@@ -6,7 +6,7 @@ import { decryptToken, encryptToken } from '../utils/tokenEncryption.js';
 import { refreshAccessToken as engineRefreshAccessToken } from '../integrations/oauthEngine.js';
 import { getOAuthProviderConfig } from '../integrations/registry.js';
 import { computeReadiness } from '../integrations/readiness.js';
-import type { NormalizedMetric } from '../integrations/metrics.js';
+import type { NormalizedMetric, DetailTable } from '../integrations/metrics.js';
 
 export async function listIntegrationsForTenant(tenantId: string) {
   const rows = await db.select().from(integrations).where(eq(integrations.tenantId, tenantId));
@@ -28,6 +28,7 @@ export async function listIntegrationsForTenant(tenantId: string) {
       lastSyncedAt: existing?.lastSyncedAt ?? null,
       lastSyncError: existing?.lastSyncError ?? null,
       lastMetrics: (existing?.lastMetrics as NormalizedMetric[] | null) ?? null,
+      lastDetailRows: (existing?.lastDetailRows as DetailTable | null) ?? null,
       readiness: computeReadiness(providerConfig, existing),
       requiredScopes: providerConfig?.scopes.length ? providerConfig.scopes : null,
       requiresProviderApproval: providerConfig?.requiresProviderApproval ?? false,
@@ -64,6 +65,7 @@ export async function disconnectIntegration(tenantId: string, provider: Integrat
       lastSyncStatus: null,
       lastSyncError: null,
       lastMetrics: null,
+      lastDetailRows: null,
       updatedAt: new Date(),
     })
     .where(and(eq(integrations.tenantId, tenantId), eq(integrations.provider, provider)))
@@ -100,6 +102,7 @@ export async function storeOAuthTokens(input: StoreOAuthTokensInput) {
     lastSyncStatus: null,
     lastSyncError: null,
     lastMetrics: null,
+    lastDetailRows: null,
     updatedAt: new Date(),
   };
 

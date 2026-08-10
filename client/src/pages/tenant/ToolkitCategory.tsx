@@ -5,9 +5,9 @@ import { api, type IntegrationStatus } from '../../lib/api.ts';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { categoryFromSlug } from '../../lib/integrationCategories.ts';
 import {
+  getDisplayDetail,
   getDisplayStats,
   getWeeklyTrend,
-  MOCK_DETAIL_ROWS,
   MOCK_INTEGRATION_DATA,
   MOCK_TREND_DATA,
   RECOMMENDED_ACTION_COPY,
@@ -186,7 +186,7 @@ export default function ToolkitCategory() {
       <div className="mt-8 flex flex-col gap-6">
         {items.map((integration) => {
           const { stats, isLive } = getDisplayStats(integration);
-          const detail = MOCK_DETAIL_ROWS[integration.provider];
+          const detail = getDisplayDetail(integration);
           return (
             <div key={integration.provider} className="overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-ink-100 px-6 py-4">
@@ -216,12 +216,18 @@ export default function ToolkitCategory() {
 
               {detail && (
                 <>
-                  {isLive && (
-                    <p className="border-t border-ink-100 bg-ink-50 px-6 py-2 text-[11px] font-medium text-ink-400">
+                  <div className="flex items-center gap-2 border-t border-ink-100 px-6 pt-4">
+                    <p className="text-xs font-semibold text-ink-700">{detail.title}</p>
+                    {detail.isLive && (
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">Live</span>
+                    )}
+                  </div>
+                  {isLive && !detail.isLive && (
+                    <p className="bg-ink-50 px-6 py-2 text-[11px] font-medium text-ink-400">
                       Table below is still sample data — only the stats above are live
                     </p>
                   )}
-                  <table className="w-full border-t border-ink-100 text-left text-sm">
+                  <table className="w-full text-left text-sm">
                     <thead>
                       <tr className="border-b border-ink-100 text-ink-500">
                         {detail.columns.map((col) => (
@@ -232,8 +238,8 @@ export default function ToolkitCategory() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-ink-100">
-                      {detail.rows.map((row) => (
-                        <tr key={row.primary}>
+                      {detail.rows.map((row, i) => (
+                        <tr key={i}>
                           <td className="px-6 py-2.5 text-ink-900">{row.primary}</td>
                           <td className="px-6 py-2.5 text-ink-500">{row.secondary}</td>
                           <td className="px-6 py-2.5 font-semibold text-ink-900">{row.value}</td>

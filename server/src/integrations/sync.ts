@@ -2,9 +2,9 @@ import { and, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
 import { integrations } from '../db/schema.js';
 import { getValidAccessToken } from '../services/integrationService.js';
-import { normalizeMetrics, type NormalizedMetric } from './metrics.js';
+import { normalizeMetrics, normalizeDetailTable, type NormalizedMetric, type DetailTable } from './metrics.js';
 import { fetchGa4AccountSummaries, fetchGa4Report } from './providers/ga4.js';
-import { fetchFacebookPages } from './providers/meta.js';
+import { fetchFacebookSyncData } from './providers/meta.js';
 
 export type SyncResult = { ok: true; metrics: NormalizedMetric[] } | { ok: false; error: string };
 
@@ -21,7 +21,7 @@ const DATA_SYNC_HANDLERS: Record<string, (accessToken: string) => Promise<unknow
     if (!propertyPath) return null;
     return fetchGa4Report(accessToken, propertyPath);
   },
-  facebook: async (accessToken) => fetchFacebookPages(accessToken),
+  facebook: async (accessToken) => fetchFacebookSyncData(accessToken),
 };
 
 // No scheduler calls this on an interval yet — see README.md "Known
@@ -34,7 +34,7 @@ export async function runSync(tenantId: string, provider: string): Promise<SyncR
   const accessToken = await getValidAccessToken(tenantId, provider);
   if (!accessToken) {
     const error = 'Not connected, or the stored token could not be refreshed';
-    await recordSyncOutcome(tenantId, provider, 'error', error, undefined);
+    await recordSyncOutcome(tenantId, provider, 'error', error, undefined, undefined);
     return { ok: false, error };
   }
 
@@ -42,20 +42,21 @@ export async function runSync(tenantId: string, provider: string): Promise<SyncR
   if (!handler) {
     // Connection is valid, there's just no data-sync implementation for
     // this provider yet — not an error, most catalog providers are here.
-    await recordSyncOutcome(tenantId, provider, 'success', null, null);
+    await recordSyncOutcome(tenantId, provider, 'success', null, null, null);
     return { ok: true, metrics: [] };
   }
 
   try {
     const raw = await handler(accessToken);
     const metrics = normalizeMetrics(provider, raw);
-    await recordSyncOutcome(tenantId, provider, 'success', null, metrics);
+    const detailTable = normalizeDetailTable(provider, raw);
+    await recordSyncOutcome(tenantId, provider, 'success', null, metrics, detailTable);
     return { ok: true, metrics };
   } catch (err) {
     const error = err instanceof Error ? err.message : 'Sync failed';
-    // Deliberately don't touch lastMetrics here — a failed sync shouldn't
-    // wipe out the last known-good numbers the UI is showing.
-    await recordSyncOutcome(tenantId, provider, 'error', error, undefined);
+    // Deliberately don't touch lastMetrics/lastDetailRows here — a failed
+    // sync shouldn't wipe out the last known-good data the UI is showing.
+    await recordSyncOutcome(tenantId, provider, 'error', error, undefined, undefined);
     return { ok: false, error };
   }
 }
@@ -65,13 +66,15 @@ async function recordSyncOutcome(
   provider: string,
   status: 'success' | 'error',
   error: string | null,
-  metrics: NormalizedMetric[] | null | undefined
+  metrics: NormalizedMetric[] | null | undefined,
+  detailTable: DetailTable | null | undefined
 ) {
   const set: Record<string, unknown> = { lastSyncedAt: new Date(), lastSyncStatus: status, lastSyncError: error, updatedAt: new Date() };
-  // `undefined` means "leave lastMetrics as-is"; `null` or a real array
-  // both explicitly overwrite it (null when there's genuinely nothing to
-  // report, e.g. no DATA_SYNC_HANDLERS entry for this provider).
+  // `undefined` means "leave the column as-is"; `null` or a real value both
+  // explicitly overwrite it (null when there's genuinely nothing to report,
+  // e.g. no DATA_SYNC_HANDLERS entry for this provider).
   if (metrics !== undefined) set.lastMetrics = metrics;
+  if (detailTable !== undefined) set.lastDetailRows = detailTable;
   await db
     .update(integrations)
     .set(set)

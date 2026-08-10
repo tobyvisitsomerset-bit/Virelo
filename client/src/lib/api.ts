@@ -253,6 +253,9 @@ export type NormalizedMetric = {
   provider: string;
 };
 
+export type DetailRow = { primary: string; secondary: string; value: string };
+export type DetailTable = { title: string; columns: [string, string, string]; rows: DetailRow[] };
+
 export type IntegrationStatus = {
   provider: string;
   name: string;
@@ -266,6 +269,7 @@ export type IntegrationStatus = {
   lastSyncedAt: string | null;
   lastSyncError: string | null;
   lastMetrics: NormalizedMetric[] | null;
+  lastDetailRows: DetailTable | null;
   readiness: IntegrationReadiness;
   requiredScopes: string[] | null;
   requiresProviderApproval: boolean;

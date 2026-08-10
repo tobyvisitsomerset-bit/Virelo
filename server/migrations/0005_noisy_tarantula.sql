@@ -1,0 +1,1 @@
+ALTER TABLE "integrations" ADD COLUMN "last_detail_rows" jsonb;

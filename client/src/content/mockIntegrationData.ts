@@ -48,6 +48,21 @@ export function getDisplayStats(integration: IntegrationStatus): { stats: MockSt
   return { stats: MOCK_INTEGRATION_DATA[integration.provider] ?? [], isLive: false };
 }
 
+// Same real-over-mock preference as getDisplayStats, but for the detail
+// table (top posts, recent campaigns) — real synced rows
+// (integration.lastDetailRows, populated by sync.ts's DetailMapper layer)
+// win over the mock table once they exist, even if there's only one real
+// row vs three mock ones.
+export function getDisplayDetail(
+  integration: IntegrationStatus
+): { title: string; columns: [string, string, string]; rows: MockDetailRow[]; isLive: boolean } | null {
+  if (integration.lastDetailRows && integration.lastDetailRows.rows.length > 0) {
+    return { ...integration.lastDetailRows, isLive: true };
+  }
+  const mock = MOCK_DETAIL_ROWS[integration.provider];
+  return mock ? { ...mock, isLive: false } : null;
+}
+
 function trend(base: number, swing: number, days = 14): MockTrendPoint[] {
   const points: MockTrendPoint[] = [];
   const today = new Date();

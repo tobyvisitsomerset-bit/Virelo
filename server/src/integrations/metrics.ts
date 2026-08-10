@@ -37,3 +37,22 @@ export function normalizeMetrics(providerKey: string, raw: unknown): NormalizedM
   const mapper = METRIC_MAPPERS[providerKey];
   return mapper ? mapper(raw) : [];
 }
+
+// A second, optional shape alongside NormalizedMetric[] — for a small
+// "detail table" (top posts, recent campaigns, etc.) rather than a single
+// number. Same idea as a metric mapper: provider-specific extraction, one
+// canonical output shape every UI reads the same way.
+export type DetailRow = { primary: string; secondary: string; value: string };
+export type DetailTable = { title: string; columns: [string, string, string]; rows: DetailRow[] };
+export type DetailMapper = (raw: unknown) => DetailTable | null;
+
+export const DETAIL_MAPPERS: Record<string, DetailMapper> = {};
+
+export function registerDetailMapper(providerKey: string, mapper: DetailMapper) {
+  DETAIL_MAPPERS[providerKey] = mapper;
+}
+
+export function normalizeDetailTable(providerKey: string, raw: unknown): DetailTable | null {
+  const mapper = DETAIL_MAPPERS[providerKey];
+  return mapper ? mapper(raw) : null;
+}
