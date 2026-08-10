@@ -2,39 +2,125 @@ import type { Testimonial } from '../components/TestimonialCard.tsx';
 import type { PricingPlan } from '../components/PricingCard.tsx';
 import type { FaqEntry } from '../components/FaqAccordion.tsx';
 
-export type FeatureIcon = 'audit' | 'analytics' | 'crm' | 'task' | 'automation' | 'ai';
+export type FeatureIcon = 'audit' | 'analytics' | 'crm' | 'task' | 'automation' | 'ai' | 'website' | 'megaphone' | 'mail';
+
+export const heroBenefits: string[] = [
+  'Save staff hours through automation',
+  'Reduce agency and software costs',
+  'Improve marketing performance',
+  'See all business data in one dashboard',
+  'Eliminate repetitive manual tasks',
+];
+
+export type OutcomeIcon = 'money' | 'time' | 'growth' | 'unified';
+
+export const painPoints: { title: string; body: string }[] = [
+  {
+    title: 'Rising software and agency costs',
+    body: 'Every extra tool and retainer adds up, often with overlapping functionality you’re paying for twice.',
+  },
+  {
+    title: 'Hours lost to manual reporting',
+    body: 'Staff spend hours a week pulling numbers into spreadsheets instead of acting on what they mean.',
+  },
+  {
+    title: 'No single view of performance',
+    body: 'Marketing, sales and operations data lives behind five different logins, so it’s hard to see what’s actually working.',
+  },
+];
+
+export const whyChooseVirelo: { icon: OutcomeIcon; title: string; body: string }[] = [
+  {
+    icon: 'money',
+    title: 'Save Money',
+    body: 'Reduce spending on multiple disconnected tools, agencies and manual processes.',
+  },
+  {
+    icon: 'time',
+    title: 'Save Staff Time',
+    body: 'Automate repetitive tasks that normally consume hours every week.',
+  },
+  {
+    icon: 'growth',
+    title: 'Grow Faster',
+    body: 'Understand what’s working across marketing, sales and operations with real-time insights.',
+  },
+  {
+    icon: 'unified',
+    title: 'One Login for Everything',
+    body: 'Bring together social media, analytics, email marketing, websites and AI tools into a single workspace.',
+  },
+];
+
+export const howItWorksSteps: { title: string; body: string }[] = [
+  {
+    title: 'Connect your tools',
+    body: 'Link the marketing, analytics and business platforms you already use — with official OAuth logins, no API keys required.',
+  },
+  {
+    title: 'Automate the busywork',
+    body: 'Let Virelo handle repetitive reporting, admin and content tasks automatically, in the background.',
+  },
+  {
+    title: 'Grow with real insights',
+    body: 'See what’s working across marketing, sales and operations, and make faster, better-informed decisions.',
+  },
+];
 
 export const homeFeatures: { icon: FeatureIcon; title: string; description: string }[] = [
   {
-    icon: 'audit',
-    title: 'Audits & website reviews',
-    description: 'Run structured audits across your websites, pages, and content, with issues tracked through to resolution.',
+    icon: 'analytics',
+    title: 'Campaign reporting & marketing ROI',
+    description: 'Track campaign performance and marketing ROI across every channel in one live dashboard.',
   },
   {
-    icon: 'analytics',
-    title: 'Analytics & reporting',
-    description: 'Bring traffic, engagement, and performance data together in dashboards your whole team can read.',
+    icon: 'megaphone',
+    title: 'Social media analytics',
+    description: 'Monitor audience engagement and social performance across Facebook, Instagram and more.',
+  },
+  {
+    icon: 'mail',
+    title: 'Email marketing performance',
+    description: 'See open rates, campaigns sent and subscriber growth without logging into another platform.',
+  },
+  {
+    icon: 'website',
+    title: 'Website analytics & audits',
+    description: 'Track traffic and search performance, and run structured website audits, all in one place.',
   },
   {
     icon: 'crm',
-    title: 'CRM & customer management',
-    description: 'Manage contacts, deals, invoicing, and renewals without leaving the platform.',
+    title: 'Lead generation insights',
+    description: 'Understand where your best leads come from and manage them through to close.',
   },
   {
     icon: 'task',
-    title: 'Task & team management',
-    description: 'Assign, track, and close out work across every team, with visibility for admins at a glance.',
+    title: 'Content planning',
+    description: 'Plan, assign and track content and campaigns across your whole team, with visibility for everyone.',
   },
   {
     icon: 'automation',
     title: 'Automation & workflows',
-    description: 'Cut repetitive admin with workflows that trigger on the events your business already tracks.',
+    description: 'Cut the manual admin with workflows that trigger on the events your business already tracks.',
   },
   {
     icon: 'ai',
     title: 'AI-assisted tools',
     description: 'Draft content, summarise reports, and get suggestions grounded in your own business data.',
   },
+];
+
+export const integrationLogos: { name: string; slug: string }[] = [
+  { name: 'Google Analytics', slug: 'googleanalytics' },
+  { name: 'Facebook', slug: 'facebook' },
+  { name: 'Instagram', slug: 'instagram' },
+  { name: 'Mailchimp', slug: 'mailchimp' },
+  { name: 'HubSpot', slug: 'hubspot' },
+  { name: 'Shopify', slug: 'shopify' },
+  { name: 'YouTube', slug: 'youtube' },
+  { name: 'TikTok', slug: 'tiktok' },
+  { name: 'Stripe', slug: 'stripe' },
+  { name: 'Xero', slug: 'xero' },
 ];
 
 export const testimonials: Testimonial[] = [
@@ -45,7 +131,7 @@ export const testimonials: Testimonial[] = [
     company: 'Northfield Group',
   },
   {
-    quote: 'The approval-based onboarding gave us real confidence handing this to our wider marketing team.',
+    quote: 'We cut hours of manual reporting every week and reinvested that time straight back into campaigns.',
     name: 'Priya Shah',
     role: 'Marketing Director',
     company: 'Coastal Retail Group',

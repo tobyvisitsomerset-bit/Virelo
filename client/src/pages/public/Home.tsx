@@ -6,10 +6,55 @@ import { TestimonialCard } from '../../components/TestimonialCard.tsx';
 import { PricingCard } from '../../components/PricingCard.tsx';
 import { FaqAccordion } from '../../components/FaqAccordion.tsx';
 import { ScreenshotPlaceholder } from '../../components/ScreenshotPlaceholder.tsx';
-import { ArrowRightIcon, AuditIcon, AnalyticsIcon, CrmIcon, TaskIcon, AutomationIcon, AiIcon } from '../../components/icons.tsx';
-import { homeFeatures, testimonials, pricingPlans, faqEntries } from '../../content/marketing.ts';
+import { SavingsCalculator } from '../../components/SavingsCalculator.tsx';
+import { BrandIcon } from '../../components/BrandIcon.tsx';
+import {
+  ArrowRightIcon,
+  AuditIcon,
+  AnalyticsIcon,
+  CrmIcon,
+  TaskIcon,
+  AutomationIcon,
+  AiIcon,
+  WebsiteIcon,
+  MegaphoneIcon,
+  MailIcon,
+  CheckIcon,
+  CreditCardIcon,
+  ClockIcon,
+  GridIcon,
+} from '../../components/icons.tsx';
+import {
+  heroBenefits,
+  painPoints,
+  whyChooseVirelo,
+  howItWorksSteps,
+  homeFeatures,
+  integrationLogos,
+  testimonials,
+  pricingPlans,
+  faqEntries,
+  type OutcomeIcon,
+} from '../../content/marketing.ts';
 
-const featureIcons = { audit: AuditIcon, analytics: AnalyticsIcon, crm: CrmIcon, task: TaskIcon, automation: AutomationIcon, ai: AiIcon } as const;
+const featureIcons = {
+  audit: AuditIcon,
+  analytics: AnalyticsIcon,
+  crm: CrmIcon,
+  task: TaskIcon,
+  automation: AutomationIcon,
+  ai: AiIcon,
+  website: WebsiteIcon,
+  megaphone: MegaphoneIcon,
+  mail: MailIcon,
+} as const;
+
+const outcomeIcons: Record<OutcomeIcon, typeof CreditCardIcon> = {
+  money: CreditCardIcon,
+  time: ClockIcon,
+  growth: AnalyticsIcon,
+  unified: GridIcon,
+};
 
 export default function Home() {
   return (
@@ -22,19 +67,34 @@ export default function Home() {
             Now accepting new businesses by invitation
           </span>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-6xl">
-            Run your whole business <span className="text-brand-500">in one place</span>
+            Save Time. Reduce Costs. <span className="text-brand-500">Grow Faster.</span>
           </h1>
-          <p className="max-w-xl text-lg text-ink-300">
-            Virelo brings audits, analytics, CRM, tasks, and AI tools together in a single operations platform built to
-            scale with your organisation.
+          <p className="max-w-2xl text-lg font-medium text-ink-200">
+            Reduce marketing costs, save staff time and grow your business — from one platform.
           </p>
+          <p className="max-w-xl text-base text-ink-300">
+            Virelo brings your marketing, analytics, content, automation and business insights together in one place,
+            helping you save time, reduce operational costs and make better decisions faster.
+          </p>
+
+          <ul className="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
+            {heroBenefits.map((benefit) => (
+              <li key={benefit} className="flex items-start gap-2.5 text-sm text-ink-200">
+                <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-500 text-white">
+                  <CheckIcon className="h-3 w-3" />
+                </span>
+                {benefit}
+              </li>
+            ))}
+          </ul>
+
           <div className="flex flex-col gap-3 sm:flex-row">
             <Button to="/request-access" size="lg">
               Request access
               <ArrowRightIcon className="h-4 w-4" />
             </Button>
-            <Button to="/features" variant="ghost" size="lg" className="border-ink-700 text-white hover:bg-ink-800">
-              Explore features
+            <Button href="#savings-calculator" variant="ghost" size="lg" className="border-ink-700 text-white hover:bg-ink-800">
+              Calculate your savings
             </Button>
           </div>
           <p className="text-xs text-ink-500">No self-serve signup — every business is reviewed before onboarding.</p>
@@ -44,24 +104,86 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Value prop / logos strip */}
-      <section className="border-b border-ink-100 py-12">
-        <Container>
-          <p className="text-center text-sm font-medium uppercase tracking-wide text-ink-400">
-            Built for marketing teams and growing businesses who want every tool in one place
-          </p>
-        </Container>
-      </section>
-
-      {/* Feature highlights */}
+      {/* Problem */}
       <section className="py-24">
         <Container className="flex flex-col items-center gap-16">
           <SectionHeading
-            eyebrow="Everything, connected"
-            title="One platform for the tools your team already juggles"
-            subtitle="Stop stitching spreadsheets, inboxes, and point solutions together. Virelo gives every part of your operation a shared home."
+            eyebrow="The problem"
+            title="Marketing and operations are scattered across too many tools"
+            subtitle="Most businesses are paying for tools, agencies and manual processes that don’t talk to each other — and losing time and money because of it."
           />
-          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid w-full gap-6 sm:grid-cols-3">
+            {painPoints.map((point) => (
+              <div key={point.title} className="rounded-2xl border border-ink-100 bg-white p-6 shadow-card">
+                <h3 className="text-base font-semibold text-ink-900">{point.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-ink-500">{point.body}</p>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Why Businesses Choose Virelo */}
+      <section className="bg-ink-50 py-24">
+        <Container className="flex flex-col items-center gap-16">
+          <SectionHeading
+            eyebrow="Why businesses choose Virelo"
+            title="Built to save money, save time, and grow your business"
+          />
+          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {whyChooseVirelo.map((item) => {
+              const Icon = outcomeIcons[item.icon];
+              return <FeatureCard key={item.title} icon={<Icon />} title={item.title} description={item.body} />;
+            })}
+          </div>
+        </Container>
+      </section>
+
+      {/* Cost savings calculator */}
+      <section id="savings-calculator" className="py-24">
+        <Container className="flex flex-col items-center gap-16">
+          <SectionHeading
+            eyebrow="Calculate your savings"
+            title="How much could Virelo save your business?"
+            subtitle="Estimate your potential savings based on your team size and the time you currently spend on manual reporting and admin."
+          />
+          <SavingsCalculator />
+        </Container>
+      </section>
+
+      {/* What is Virelo / how it works */}
+      <section className="bg-ink-50 py-24">
+        <Container className="flex flex-col items-center gap-16">
+          <SectionHeading
+            eyebrow="What is Virelo?"
+            title="One platform for your marketing, analytics and business operations"
+            subtitle="Virelo is an AI-powered business and marketing operations platform that helps organisations connect their tools, automate repetitive work, and gain insights from all their business data in one place."
+          />
+          <div className="grid w-full gap-8 sm:grid-cols-3">
+            {howItWorksSteps.map((step, i) => (
+              <div key={step.title} className="flex flex-col items-center gap-4 text-center sm:items-start sm:text-left">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-500 text-sm font-bold text-white">
+                  {i + 1}
+                </span>
+                <div>
+                  <h3 className="text-base font-semibold text-ink-900">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-500">{step.body}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Container>
+      </section>
+
+      {/* Features */}
+      <section className="py-24">
+        <Container className="flex flex-col items-center gap-16">
+          <SectionHeading
+            eyebrow="Built for marketing teams"
+            title="Everything you need to run and grow your marketing"
+            subtitle="From campaign reporting to AI-assisted content, Virelo covers the tools marketers rely on every day."
+          />
+          <div className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {homeFeatures.map((feature) => {
               const Icon = featureIcons[feature.icon];
               return <FeatureCard key={feature.title} icon={<Icon />} title={feature.title} description={feature.description} />;
@@ -70,43 +192,22 @@ export default function Home() {
         </Container>
       </section>
 
-      {/* Benefits with screenshot */}
+      {/* Integrations */}
       <section className="bg-ink-50 py-24">
-        <Container className="grid items-center gap-16 lg:grid-cols-2">
-          <div className="flex flex-col gap-6">
-            <SectionHeading
-              align="left"
-              eyebrow="Why teams switch"
-              title="Give every team member the right level of access, automatically"
-            />
-            <ul className="flex flex-col gap-5">
-              {[
-                {
-                  title: 'Approval-based onboarding',
-                  body: 'Every business is reviewed before it gets access — no anonymous accounts, no surprise sign-ups.',
-                },
-                {
-                  title: 'Role-based by design',
-                  body: 'Tenant Admins manage their own organisation. Tenant Users only see what has been made available to them.',
-                },
-                {
-                  title: 'Full audit trail',
-                  body: 'Every action — including support sessions from our team — is logged and reviewable, always.',
-                },
-              ].map((item) => (
-                <li key={item.title} className="flex gap-4">
-                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-500 text-xs font-bold text-white">
-                    &#10003;
-                  </span>
-                  <div>
-                    <p className="font-semibold text-ink-900">{item.title}</p>
-                    <p className="mt-1 text-sm text-ink-500">{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+        <Container className="flex flex-col items-center gap-12">
+          <SectionHeading
+            eyebrow="Connects with your stack"
+            title="Works with the tools you already use"
+            subtitle="Connect once with secure, official OAuth logins — no API keys or developer credentials required."
+          />
+          <div className="grid w-full grid-cols-3 gap-6 sm:grid-cols-5">
+            {integrationLogos.map((logo) => (
+              <div key={logo.slug} className="flex flex-col items-center gap-3 rounded-2xl border border-ink-100 bg-white p-5 shadow-card">
+                <BrandIcon name={logo.name} slug={logo.slug} />
+                <span className="text-xs font-medium text-ink-500">{logo.name}</span>
+              </div>
+            ))}
           </div>
-          <ScreenshotPlaceholder label="Tenant user management screen" />
         </Container>
       </section>
 
@@ -125,7 +226,11 @@ export default function Home() {
       {/* Pricing summary */}
       <section className="bg-ink-50 py-24">
         <Container className="flex flex-col items-center gap-16">
-          <SectionHeading eyebrow="Simple pricing" title="Plans that grow with your business" subtitle="Every plan starts with a Request Access review — see the full breakdown on the pricing page." />
+          <SectionHeading
+            eyebrow="Simple pricing"
+            title="Plans that pay for themselves"
+            subtitle="Every plan starts with a Request Access review — see the full breakdown on the pricing page."
+          />
           <div className="grid w-full gap-6 lg:grid-cols-3">
             {pricingPlans.map((plan) => (
               <PricingCard key={plan.name} {...plan} />
@@ -158,10 +263,10 @@ export default function Home() {
       <section className="bg-ink-900 py-24">
         <Container className="flex flex-col items-center gap-6 text-center">
           <h2 className="max-w-xl text-3xl font-bold tracking-tight text-white sm:text-4xl">
-            Ready to bring your operations into one platform?
+            Save Time. Reduce Costs. Grow Faster.
           </h2>
           <p className="max-w-lg text-ink-300">
-            Tell us about your business and we&rsquo;ll review your request within a few business days.
+            Tell us about your business and we&rsquo;ll show you how Virelo can save your team time and money.
           </p>
           <Button to="/request-access" size="lg">
             Request access

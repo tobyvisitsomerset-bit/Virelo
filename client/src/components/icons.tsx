@@ -201,3 +201,31 @@ export function ChevronRightIcon({ className, ...props }: IconProps) {
     </svg>
   );
 }
+
+export function ClockIcon({ className, ...props }: IconProps) {
+  return (
+    <svg {...base} className={cx('h-6 w-6', className)} {...props}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </svg>
+  );
+}
+
+export function MegaphoneIcon({ className, ...props }: IconProps) {
+  return (
+    <svg {...base} className={cx('h-6 w-6', className)} {...props}>
+      <path d="M3 10v4a1 1 0 001 1h2l7 4V5l-7 4H4a1 1 0 00-1 1z" />
+      <path d="M17 9a4 4 0 010 6" />
+      <path d="M20 7a7.5 7.5 0 010 10" />
+    </svg>
+  );
+}
+
+export function MailIcon({ className, ...props }: IconProps) {
+  return (
+    <svg {...base} className={cx('h-6 w-6', className)} {...props}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="M3 7l9 6 9-6" />
+    </svg>
+  );
+}
