@@ -7,6 +7,7 @@ import { PricingCard } from '../../components/PricingCard.tsx';
 import { FaqAccordion } from '../../components/FaqAccordion.tsx';
 import { ScreenshotPlaceholder } from '../../components/ScreenshotPlaceholder.tsx';
 import { SavingsCalculator } from '../../components/SavingsCalculator.tsx';
+import { MarketingHealthCheck } from '../../components/MarketingHealthCheck.tsx';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import {
   ArrowRightIcon,
@@ -23,6 +24,9 @@ import {
   CreditCardIcon,
   ClockIcon,
   GridIcon,
+  ShieldIcon,
+  LockIcon,
+  UsersIcon,
 } from '../../components/icons.tsx';
 import {
   heroBenefits,
@@ -31,10 +35,14 @@ import {
   howItWorksSteps,
   homeFeatures,
   integrationLogos,
+  costStackItems,
+  costStackVirelo,
+  trustPoints,
   testimonials,
   pricingPlans,
   faqEntries,
   type OutcomeIcon,
+  type TrustIcon,
 } from '../../content/marketing.ts';
 
 const featureIcons = {
@@ -55,6 +63,17 @@ const outcomeIcons: Record<OutcomeIcon, typeof CreditCardIcon> = {
   growth: AnalyticsIcon,
   unified: GridIcon,
 };
+
+const trustIcons: Record<TrustIcon, typeof ShieldIcon> = {
+  shield: ShieldIcon,
+  lock: LockIcon,
+  audit: AuditIcon,
+  users: UsersIcon,
+};
+
+const costStackTotal = costStackItems.reduce((sum, item) => sum + item.monthlyCost, 0);
+const costStackSavings = costStackTotal - costStackVirelo.monthlyCost;
+const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
 
 export default function Home() {
   return (
@@ -151,6 +170,49 @@ export default function Home() {
         </Container>
       </section>
 
+      {/* Cost stack comparison */}
+      <section className="bg-ink-50 py-24">
+        <Container className="flex flex-col items-center gap-12">
+          <SectionHeading
+            eyebrow="The old way vs. Virelo"
+            title="What you're probably paying for right now"
+            subtitle="Illustrative typical costs for the standalone tools Virelo replaces — actual pricing varies by provider and plan."
+          />
+          <div className="w-full overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-ink-100 bg-ink-50 text-ink-500">
+                  <th className="px-6 py-3 font-medium">What you need</th>
+                  <th className="px-6 py-3 font-medium">Typical cost without Virelo</th>
+                  <th className="px-6 py-3 font-medium">With Virelo</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-ink-100">
+                {costStackItems.map((item) => (
+                  <tr key={item.label}>
+                    <td className="px-6 py-3.5 text-ink-900">{item.label}</td>
+                    <td className="px-6 py-3.5 text-ink-500">{currency.format(item.monthlyCost)}/mo</td>
+                    <td className="px-6 py-3.5 font-medium text-emerald-600">Included</td>
+                  </tr>
+                ))}
+                <tr className="bg-ink-50/60 font-semibold text-ink-900">
+                  <td className="px-6 py-4">Total</td>
+                  <td className="px-6 py-4">{currency.format(costStackTotal)}/mo</td>
+                  <td className="px-6 py-4 text-brand-600">
+                    From {currency.format(costStackVirelo.monthlyCost)}/mo ({costStackVirelo.planName})
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-center text-sm text-ink-500">
+            That&rsquo;s up to <span className="font-semibold text-ink-900">{currency.format(costStackSavings)}/month</span>{' '}
+            (over <span className="font-semibold text-ink-900">{currency.format(costStackSavings * 12)}/year</span>) back in your
+            budget.
+          </p>
+        </Container>
+      </section>
+
       {/* What is Virelo / how it works */}
       <section className="bg-ink-50 py-24">
         <Container className="flex flex-col items-center gap-16">
@@ -211,6 +273,28 @@ export default function Home() {
         </Container>
       </section>
 
+      {/* Trust / security */}
+      <section className="py-16">
+        <Container>
+          <div className="grid gap-8 rounded-2xl border border-ink-100 bg-white p-8 shadow-card sm:grid-cols-2 lg:grid-cols-4">
+            {trustPoints.map((point) => {
+              const Icon = trustIcons[point.icon];
+              return (
+                <div key={point.title} className="flex items-start gap-3">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-semibold text-ink-900">{point.title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-ink-500">{point.body}</p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </Container>
+      </section>
+
       {/* Testimonials */}
       <section className="py-24">
         <Container className="flex flex-col items-center gap-16">
@@ -220,6 +304,18 @@ export default function Home() {
               <TestimonialCard key={testimonial.name} {...testimonial} />
             ))}
           </div>
+        </Container>
+      </section>
+
+      {/* Marketing Health Check */}
+      <section className="bg-ink-50 py-24">
+        <Container className="flex flex-col items-center gap-16">
+          <SectionHeading
+            eyebrow="Free marketing health check"
+            title="How healthy is your marketing right now?"
+            subtitle="Answer six quick questions and get an instant score, plus the gaps that are likely costing you time and money."
+          />
+          <MarketingHealthCheck />
         </Container>
       </section>
 

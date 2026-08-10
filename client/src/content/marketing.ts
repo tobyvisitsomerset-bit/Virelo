@@ -123,6 +123,134 @@ export const integrationLogos: { name: string; slug: string }[] = [
   { name: 'Xero', slug: 'xero' },
 ];
 
+// Illustrative typical costs for the standalone tools/services Virelo
+// replaces — approximate, not sourced from any specific competitor's
+// current pricing, and labelled as such wherever shown.
+export const costStackItems: { label: string; monthlyCost: number }[] = [
+  { label: 'Analytics & reporting tool', monthlyCost: 29 },
+  { label: 'Social media analytics tool', monthlyCost: 49 },
+  { label: 'Email marketing platform', monthlyCost: 35 },
+  { label: 'Website & SEO audit tool', monthlyCost: 99 },
+  { label: 'CRM & lead tracking tool', monthlyCost: 59 },
+  { label: 'Agency/freelancer manual reporting time', monthlyCost: 300 },
+];
+
+export const costStackVirelo = { planName: 'Growth', monthlyCost: 149 };
+
+export type TrustIcon = 'shield' | 'lock' | 'audit' | 'users';
+
+export const trustPoints: { icon: TrustIcon; title: string; body: string }[] = [
+  {
+    icon: 'shield',
+    title: 'Tenant isolation',
+    body: 'Every business’s data is fully isolated at the database level — no exceptions.',
+  },
+  {
+    icon: 'lock',
+    title: 'Encrypted tokens',
+    body: 'OAuth access tokens are encrypted at rest, never stored as plain text.',
+  },
+  {
+    icon: 'audit',
+    title: 'Full audit trail',
+    body: 'Every action — including our own support access — is logged and reviewable.',
+  },
+  {
+    icon: 'users',
+    title: 'Approval-only access',
+    body: 'Every business is manually reviewed before onboarding — no anonymous sign-ups.',
+  },
+];
+
+export type HealthCheckOption = { label: string; score: 0 | 1 | 2 | 3 };
+export type HealthCheckQuestion = { question: string; gap: string; options: HealthCheckOption[] };
+
+export const healthCheckQuestions: HealthCheckQuestion[] = [
+  {
+    question: 'How do you track marketing performance across channels?',
+    gap: 'No single view of marketing performance',
+    options: [
+      { label: 'We don’t track it consistently', score: 0 },
+      { label: 'Manually, in spreadsheets', score: 1 },
+      { label: 'A few separate tools or logins', score: 2 },
+      { label: 'One connected dashboard', score: 3 },
+    ],
+  },
+  {
+    question: 'How many hours a week does your team spend on manual reporting or admin?',
+    gap: 'Too much time lost to manual reporting',
+    options: [
+      { label: '10+ hours', score: 0 },
+      { label: '6–10 hours', score: 1 },
+      { label: '3–5 hours', score: 2 },
+      { label: 'Under 3 hours', score: 3 },
+    ],
+  },
+  {
+    question: 'How many separate marketing or business tools do you currently pay for?',
+    gap: 'Paying for too many disconnected tools',
+    options: [
+      { label: '6 or more', score: 0 },
+      { label: '4–5', score: 1 },
+      { label: '2–3', score: 2 },
+      { label: '1 or fewer', score: 3 },
+    ],
+  },
+  {
+    question: 'How often do you review marketing ROI across all channels?',
+    gap: 'Not reviewing marketing ROI often enough to catch problems early',
+    options: [
+      { label: 'Rarely or never', score: 0 },
+      { label: 'A few times a year', score: 1 },
+      { label: 'Monthly', score: 2 },
+      { label: 'Weekly or more', score: 3 },
+    ],
+  },
+  {
+    question: 'Do you use automation for repetitive marketing tasks?',
+    gap: 'Missing out on automation that could save hours every week',
+    options: [
+      { label: 'No automation at all', score: 0 },
+      { label: 'A little, in one or two places', score: 1 },
+      { label: 'Automation in most areas', score: 2 },
+      { label: 'Fully automated where it matters', score: 3 },
+    ],
+  },
+  {
+    question: 'How confident are you that your team sees the full picture of business performance?',
+    gap: 'Limited visibility into overall business performance',
+    options: [
+      { label: 'Not confident — data is scattered', score: 0 },
+      { label: 'Somewhat — we piece it together', score: 1 },
+      { label: 'Fairly confident', score: 2 },
+      { label: 'Very confident — one clear view', score: 3 },
+    ],
+  },
+];
+
+export type HealthCheckTier = { min: number; label: string; body: string; tone: 'red' | 'amber' | 'emerald' };
+
+export const healthCheckTiers: HealthCheckTier[] = [
+  {
+    min: 71,
+    label: 'Strong foundation',
+    body: 'You’re ahead of most businesses — but there’s still room to consolidate and automate further.',
+    tone: 'emerald',
+  },
+  {
+    min: 41,
+    label: 'Room to grow',
+    body: 'You’ve got some of the basics in place, but there are clear gaps costing you time and budget.',
+    tone: 'amber',
+  },
+  {
+    min: 0,
+    label: 'High risk',
+    body: 'You’re likely losing significant time and money to disconnected tools and manual work.',
+    tone: 'red',
+  },
+];
+
 export const testimonials: Testimonial[] = [
   {
     quote: 'Virelo replaced four separate tools for us. Our whole team finally works from the same source of truth.',
