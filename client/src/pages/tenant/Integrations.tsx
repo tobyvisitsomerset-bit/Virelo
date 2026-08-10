@@ -133,7 +133,6 @@ export default function Integrations() {
                           <p className="font-semibold text-ink-900">{integration.name}</p>
                           <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-medium ${badge.className}`}>{badge.label}</span>
                         </div>
-                        <p className="mt-1 text-sm text-ink-500">{integration.description}</p>
                         {integration.accountLabel && <p className="mt-1 text-xs text-ink-400">Connected as {integration.accountLabel}</p>}
                         {connected && integration.lastSyncedAt && (
                           <p className="mt-1 text-xs text-ink-400">Last synced {formatRelativeTime(integration.lastSyncedAt)}</p>
@@ -143,17 +142,6 @@ export default function Integrations() {
                         )}
                         {readiness === 'expired' && (
                           <p className="mt-1 text-xs text-amber-600">This connection has expired — reconnect to keep syncing.</p>
-                        )}
-                        {readiness === 'requires_approval' && (
-                          <p className="mt-1 text-xs text-amber-600">May require additional approval from {integration.name} before it works fully.</p>
-                        )}
-                        {integration.oauthSupported && (
-                          <p className="mt-2 text-[11px] text-ink-400">
-                            Secured via official OAuth — no API keys or passwords needed from you.
-                            {integration.requiredScopes && integration.requiredScopes.length > 0 && (
-                              <> Requests: {integration.requiredScopes.filter((s) => !['openid', 'email', 'profile'].includes(s)).join(', ')}.</>
-                            )}
-                          </p>
                         )}
                       </div>
                     </div>
