@@ -50,6 +50,37 @@ export const MOCK_TREND_DATA: Record<string, { label: string; points: MockTrendP
   searchconsole: { label: 'Clicks per day', points: trend(320, 90) },
 };
 
+export type WeeklyTrend = { percentChange: number; tone: 'emerald' | 'amber' | 'red'; direction: 'up' | 'down' | 'flat' };
+
+// Splits the 14-day mock series into two 7-day halves and compares their
+// averages — a stand-in for a real week-over-week comparison until actual
+// provider data is wired up.
+export function getWeeklyTrend(provider: string): WeeklyTrend | null {
+  const trendData = MOCK_TREND_DATA[provider];
+  if (!trendData || trendData.points.length < 14) return null;
+
+  const previousWeek = trendData.points.slice(0, 7);
+  const currentWeek = trendData.points.slice(7, 14);
+  const average = (points: MockTrendPoint[]) => points.reduce((sum, p) => sum + p.value, 0) / points.length;
+  const previousAvg = average(previousWeek);
+  const currentAvg = average(currentWeek);
+  const percentChange = previousAvg === 0 ? 0 : ((currentAvg - previousAvg) / previousAvg) * 100;
+
+  const tone: WeeklyTrend['tone'] = percentChange >= 3 ? 'emerald' : percentChange <= -3 ? 'red' : 'amber';
+  const direction: WeeklyTrend['direction'] = percentChange >= 3 ? 'up' : percentChange <= -3 ? 'down' : 'flat';
+
+  return { percentChange, tone, direction };
+}
+
+// Shown on Overview as a "Recommended action" whenever that provider's
+// weekly trend comes back amber or red — rule-based, not AI-generated.
+export const RECOMMENDED_ACTION_COPY: Record<string, string> = {
+  facebook: 'Post more consistently on Facebook — engagement is trending down this week.',
+  instagram: 'Refresh your Instagram content — follower growth has slowed this week.',
+  mailchimp: 'Review your last email campaign — opens are trending down this week.',
+  searchconsole: 'Check for technical or content issues — search clicks are down this week.',
+};
+
 export const MOCK_DETAIL_ROWS: Record<string, { title: string; columns: [string, string, string]; rows: MockDetailRow[] }> = {
   facebook: {
     title: 'Top posts',

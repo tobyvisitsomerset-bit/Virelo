@@ -16,7 +16,7 @@ export function TenantLayout() {
   const navigate = useNavigate();
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
   const [tenant, setTenant] = useState<Tenant | null>(null);
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({ general: true, manage: true, activity: true, account: true });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({ general: true, business: true, data: true, administration: true });
 
   // A platform_owner only ever reaches this layout while in an active
   // Support Mode session (see App.tsx's RouteGuard) — treat them as
@@ -61,28 +61,26 @@ export function TenantLayout() {
       })),
     })),
     {
-      key: 'manage',
-      label: 'Manage',
+      key: 'business',
+      label: 'Business',
+      items: [{ to: '/tenant/modules', label: 'App Store', icon: <GridIcon /> }],
+    },
+    {
+      key: 'data',
+      label: 'Data',
+      items: [
+        { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
+        { to: '/tenant/activity-logs', label: 'Activity logs', icon: <ActivityIcon /> },
+      ],
+    },
+    {
+      key: 'administration',
+      label: 'Administration',
       items: [
         { to: '/tenant/users', label: 'Users', icon: <UsersIcon /> },
-        { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
-        { to: '/tenant/modules', label: 'Modules', icon: <GridIcon /> },
-      ],
-    },
-    {
-      key: 'activity',
-      label: 'Activity',
-      items: [
-        { to: '/tenant/activity-logs', label: 'Activity logs', icon: <ActivityIcon /> },
         { to: '/tenant/support-history', label: 'Support history', icon: <LifeBuoyIcon /> },
-      ],
-    },
-    {
-      key: 'account',
-      label: 'Account',
-      items: [
         { to: '/tenant/billing', label: 'Billing', icon: <CreditCardIcon /> },
-        ...(isAdminEquivalent ? [{ to: '/tenant/settings', label: 'Business settings', icon: <GearIcon /> }] : []),
+        ...(isAdminEquivalent ? [{ to: '/tenant/settings', label: 'Settings', icon: <GearIcon /> }] : []),
       ],
     },
   ];

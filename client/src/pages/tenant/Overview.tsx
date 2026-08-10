@@ -4,8 +4,20 @@ import { api, type IntegrationStatus, type Tenant } from '../../lib/api.ts';
 import { StatusBadge } from '../../components/StatusBadge.tsx';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import { groupByCategory } from '../../lib/integrationCategories.ts';
-import { MOCK_INTEGRATION_DATA } from '../../content/mockIntegrationData.ts';
+import { getWeeklyTrend, MOCK_INTEGRATION_DATA, RECOMMENDED_ACTION_COPY } from '../../content/mockIntegrationData.ts';
 import { useAuth } from '../../lib/auth.tsx';
+
+const TONE_DOT: Record<'emerald' | 'amber' | 'red', string> = {
+  emerald: 'bg-emerald-500',
+  amber: 'bg-amber-500',
+  red: 'bg-red-500',
+};
+
+const TONE_TEXT: Record<'emerald' | 'amber' | 'red', string> = {
+  emerald: 'text-emerald-600',
+  amber: 'text-amber-600',
+  red: 'text-red-600',
+};
 
 export default function Overview() {
   const { user } = useAuth();
@@ -31,6 +43,22 @@ export default function Overview() {
   const connected = integrations.filter((integration) => integration.status === 'connected');
   const connectedByCategory = groupByCategory(connected);
 
+  // Executive summary: one row per connected integration that has mock
+  // trend data, with a week-over-week trend derived from it.
+  const summaryRows = connected
+    .map((integration) => {
+      const trend = getWeeklyTrend(integration.provider);
+      const stats = MOCK_INTEGRATION_DATA[integration.provider];
+      if (!trend || !stats) return null;
+      return { integration, trend, headline: stats[0] };
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== null);
+
+  const recommendedActions = summaryRows
+    .filter((row) => row.trend.tone !== 'emerald')
+    .map((row) => RECOMMENDED_ACTION_COPY[row.integration.provider])
+    .filter((copy): copy is string => Boolean(copy));
+
   return (
     <div className="p-8">
       <h1 className="text-2xl font-bold tracking-tight text-ink-900">Overview</h1>
@@ -55,6 +83,58 @@ export default function Overview() {
           <p className="mt-2 text-lg font-semibold text-ink-900">{tenant?.industry || '—'}</p>
         </div>
       </div>
+
+      {/* Executive summary — week-over-week trend per connected integration,
+          derived from the same mock data used elsewhere (clearly labelled
+          as sample data, same convention as the integration detail pages). */}
+      {summaryRows.length > 0 && (
+        <div className="mt-8 rounded-2xl border border-ink-100 bg-white shadow-card">
+          <div className="flex items-center justify-between border-b border-ink-100 px-6 py-4">
+            <div>
+              <p className="text-sm font-semibold text-ink-900">Executive summary</p>
+              <p className="text-xs text-ink-400">This week vs. last week</p>
+            </div>
+            <span className="rounded-full bg-ink-100 px-2.5 py-1 text-[11px] font-medium text-ink-500">Sample data</span>
+          </div>
+          <div className="divide-y divide-ink-100">
+            {summaryRows.map(({ integration, trend, headline }) => (
+              <div key={integration.provider} className="flex items-center justify-between gap-4 px-6 py-4">
+                <div className="flex items-center gap-3">
+                  <span className={`h-2.5 w-2.5 shrink-0 rounded-full ${TONE_DOT[trend.tone]}`} />
+                  <BrandIcon name={integration.name} slug={integration.iconSlug} size="sm" />
+                  <div>
+                    <p className="text-sm font-semibold text-ink-900">{integration.name}</p>
+                    <p className="text-xs text-ink-400">{headline.label}</p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="text-base font-bold text-ink-900">{headline.value}</p>
+                  <p className={`text-xs font-medium ${TONE_TEXT[trend.tone]}`}>
+                    {trend.percentChange >= 0 ? '+' : ''}
+                    {trend.percentChange.toFixed(0)}%
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="border-t border-ink-100 px-6 py-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">Recommended actions</p>
+            {recommendedActions.length > 0 ? (
+              <ul className="mt-2 flex flex-col gap-1.5">
+                {recommendedActions.map((action) => (
+                  <li key={action} className="flex items-start gap-2 text-sm text-ink-700">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" />
+                    {action}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-2 text-sm text-ink-500">Everything's trending well this week — nothing needs your attention.</p>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Dynamic — a category only appears once at least one of its
           integrations is connected, so nobody sees empty sections for
