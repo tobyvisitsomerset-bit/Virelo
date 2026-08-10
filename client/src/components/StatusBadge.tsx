@@ -6,6 +6,16 @@ const styles: Record<string, string> = {
   suspended: 'bg-red-50 text-red-700',
   pending_setup: 'bg-amber-50 text-amber-700',
   invited: 'bg-ink-100 text-ink-600',
+  // CRM
+  expired: 'bg-red-50 text-red-700',
+  cancelled: 'bg-ink-100 text-ink-500',
+  draft: 'bg-ink-100 text-ink-600',
+  sent: 'bg-amber-50 text-amber-700',
+  paid: 'bg-emerald-50 text-emerald-700',
+  overdue: 'bg-red-50 text-red-700',
+  to_do: 'bg-ink-100 text-ink-600',
+  in_progress: 'bg-amber-50 text-amber-700',
+  done: 'bg-emerald-50 text-emerald-700',
 };
 
 export function StatusBadge({ status }: { status: string }) {

@@ -40,20 +40,29 @@ export async function setModuleEnabled(tenantId: string, moduleId: string, enabl
 
 export async function seedModuleCatalog() {
   // 'available' modules can be toggled on/off by a tenant today (the
-  // toggle is disabled in the UI for 'planned' ones) — Toolkit and
-  // Analytics are closest to real, so they're marked available even
-  // though nothing is actually wired up behind them yet in this phase.
+  // toggle is disabled in the UI for 'planned' ones) — Toolkit, Analytics,
+  // and CRM have real pages behind them; the rest are still placeholders.
   const seedModules = [
     { key: 'toolkit', name: 'Digital Toolkit', description: 'Audits, listings, and content management.', icon: 'audit', sortOrder: 1, status: 'available' as const },
     { key: 'analytics', name: 'Analytics', description: 'Traffic, engagement, and performance reporting.', icon: 'analytics', sortOrder: 2, status: 'available' as const },
-    { key: 'crm', name: 'CRM', description: 'Contacts, invoicing, and renewals.', icon: 'crm', sortOrder: 3 },
-    { key: 'ai_assistants', name: 'AI Assistants', description: 'AI-assisted content and reporting tools.', icon: 'ai', sortOrder: 4 },
-    { key: 'cms', name: 'Content Management', description: 'Manage website content and pages.', icon: 'website', sortOrder: 5 },
-    { key: 'website_audits', name: 'Website Audits', description: 'Structured website and content audits.', icon: 'audit', sortOrder: 6 },
-    { key: 'reporting', name: 'Reporting', description: 'Cross-module reporting and dashboards.', icon: 'analytics', sortOrder: 7 },
+    { key: 'crm', name: 'CRM', description: 'Contacts, invoicing, and renewals.', icon: 'crm', sortOrder: 3, status: 'available' as const },
+    { key: 'ai_assistants', name: 'AI Assistants', description: 'AI-assisted content and reporting tools.', icon: 'ai', sortOrder: 4, status: 'planned' as const },
+    { key: 'cms', name: 'Content Management', description: 'Manage website content and pages.', icon: 'website', sortOrder: 5, status: 'planned' as const },
+    { key: 'website_audits', name: 'Website Audits', description: 'Structured website and content audits.', icon: 'audit', sortOrder: 6, status: 'planned' as const },
+    { key: 'reporting', name: 'Reporting', description: 'Cross-module reporting and dashboards.', icon: 'analytics', sortOrder: 7, status: 'planned' as const },
   ];
 
+  // onConflictDoUpdate (not onConflictDoNothing) — this is a catalog table,
+  // not tenant data, so it's safe and correct for a code change to this
+  // array to actually take effect on the next boot rather than being
+  // silently ignored because a row already exists from an earlier seed.
   for (const module of seedModules) {
-    await db.insert(modules).values(module).onConflictDoNothing({ target: modules.key });
+    await db
+      .insert(modules)
+      .values(module)
+      .onConflictDoUpdate({
+        target: modules.key,
+        set: { name: module.name, description: module.description, icon: module.icon, status: module.status, sortOrder: module.sortOrder },
+      });
   }
 }

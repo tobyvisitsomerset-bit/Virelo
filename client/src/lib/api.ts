@@ -1,5 +1,13 @@
 const BASE = '/api';
 
+// Filters objects commonly have undefined entries (unset filters) —
+// URLSearchParams would stringify those as the literal "undefined", so
+// this drops them first.
+function toQueryString(params: Record<string, string | undefined>): string {
+  const entries = Object.entries(params).filter((entry): entry is [string, string] => entry[1] !== undefined);
+  return new URLSearchParams(entries).toString();
+}
+
 async function request<T = unknown>(path: string, options: RequestInit = {}): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
@@ -215,6 +223,48 @@ export const api = {
   dashboardPreferences: () => request<{ hiddenWidgets: string[] }>('/tenant/dashboard-preferences'),
   updateDashboardPreferences: (hiddenWidgets: string[]) =>
     request<{ hiddenWidgets: string[] }>('/tenant/dashboard-preferences', { method: 'PUT', body: JSON.stringify({ hiddenWidgets }) }),
+
+  // --- CRM ------------------------------------------------------------
+  crmTiers: () => request<{ tiers: CrmTier[] }>('/tenant/crm/tiers'),
+  createCrmTier: (data: CrmTierInput) => request<{ tier: CrmTier }>('/tenant/crm/tiers', { method: 'POST', body: JSON.stringify(data) }),
+  updateCrmTier: (id: string, data: Partial<CrmTierInput>) =>
+    request<{ tier: CrmTier }>(`/tenant/crm/tiers/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCrmTier: (id: string) => request<{ ok: true }>(`/tenant/crm/tiers/${id}`, { method: 'DELETE' }),
+
+  crmContacts: (filters: CrmContactFilters = {}) => request<{ contacts: CrmContact[] }>(`/tenant/crm/contacts?${toQueryString(filters)}`),
+  crmContact: (id: string) => request<{ contact: CrmContactDetail }>(`/tenant/crm/contacts/${id}`),
+  createCrmContact: (data: CrmContactInput) => request<{ contact: CrmContact }>('/tenant/crm/contacts', { method: 'POST', body: JSON.stringify(data) }),
+  updateCrmContact: (id: string, data: Partial<CrmContactInput>) =>
+    request<{ contact: CrmContact }>(`/tenant/crm/contacts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCrmContact: (id: string) => request<{ ok: true }>(`/tenant/crm/contacts/${id}`, { method: 'DELETE' }),
+  createCrmActivity: (contactId: string, data: CrmActivityInput) =>
+    request<{ activity: CrmActivity }>(`/tenant/crm/contacts/${contactId}/activities`, { method: 'POST', body: JSON.stringify(data) }),
+  deleteCrmActivity: (contactId: string, activityId: string) =>
+    request<{ ok: true }>(`/tenant/crm/contacts/${contactId}/activities/${activityId}`, { method: 'DELETE' }),
+
+  crmTasks: (filters: CrmTaskFilters = {}) => request<{ tasks: CrmTask[] }>(`/tenant/crm/tasks?${toQueryString(filters)}`),
+  createCrmTask: (data: CrmTaskInput) => request<{ task: CrmTask }>('/tenant/crm/tasks', { method: 'POST', body: JSON.stringify(data) }),
+  updateCrmTask: (id: string, data: Partial<CrmTaskInput>) =>
+    request<{ task: CrmTask }>(`/tenant/crm/tasks/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCrmTask: (id: string) => request<{ ok: true }>(`/tenant/crm/tasks/${id}`, { method: 'DELETE' }),
+
+  crmInvoices: (filters: { status?: string; contactId?: string } = {}) =>
+    request<{ invoices: CrmInvoice[] }>(`/tenant/crm/invoices?${toQueryString(filters)}`),
+  crmInvoice: (id: string) => request<{ invoice: CrmInvoiceDetail }>(`/tenant/crm/invoices/${id}`),
+  createCrmInvoice: (data: CrmInvoiceInput) => request<{ invoice: CrmInvoice }>('/tenant/crm/invoices', { method: 'POST', body: JSON.stringify(data) }),
+  updateCrmInvoice: (id: string, data: Partial<CrmInvoiceInput> & { status?: CrmInvoice['status'] }) =>
+    request<{ invoice: CrmInvoice }>(`/tenant/crm/invoices/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+  deleteCrmInvoice: (id: string) => request<{ ok: true }>(`/tenant/crm/invoices/${id}`, { method: 'DELETE' }),
+  addCrmPayment: (invoiceId: string, data: { paymentDate: string; amountCents: number; note?: string }) =>
+    request<{ invoice: CrmInvoiceDetail }>(`/tenant/crm/invoices/${invoiceId}/payments`, { method: 'POST', body: JSON.stringify(data) }),
+  membershipFeePreview: (tierId: string) => request<{ description: string; unitPriceCents: number; vatRate: number }>(`/tenant/crm/invoices/membership-fee-preview/${tierId}`),
+  crmInvoicePdfUrl: (id: string, mode: 'inline' | 'download' = 'inline') => `/api/tenant/crm/invoices/${id}/pdf${mode === 'download' ? '?mode=download' : ''}`,
+
+  crmSettings: () => request<{ settings: CrmSettings }>('/tenant/crm/settings'),
+  updateCrmSettings: (data: Partial<CrmSettings>) => request<{ settings: CrmSettings }>('/tenant/crm/settings', { method: 'PUT', body: JSON.stringify(data) }),
+
+  crmDashboard: () => request<CrmDashboard>('/tenant/crm/dashboard'),
+  crmXero: () => request<CrmXeroResult>('/tenant/crm/xero'),
 };
 
 export type SubscriptionPlan = {
@@ -304,3 +354,213 @@ export type OnboardingResult = {
   currentStep: OnboardingStep | 'adminActivated' | null;
   isComplete: boolean;
 };
+
+// --- CRM ---------------------------------------------------------------
+
+export type CrmBillingPeriod = 'annual' | 'monthly' | 'one_off';
+
+export type CrmTier = {
+  id: string;
+  tenantId: string;
+  name: string;
+  priceCents: number;
+  billingPeriod: CrmBillingPeriod;
+  vatExempt: boolean;
+  benefits: string | null;
+  active: boolean;
+  isDefault: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CrmTierInput = {
+  name: string;
+  priceCents?: number;
+  billingPeriod?: CrmBillingPeriod;
+  vatExempt?: boolean;
+  benefits?: string | null;
+  active?: boolean;
+  isDefault?: boolean;
+  sortOrder?: number;
+};
+
+export type CrmMembershipStatus = 'active' | 'pending' | 'expired' | 'cancelled';
+
+export type CrmContact = {
+  id: string;
+  tenantId: string;
+  businessName: string;
+  contactName: string | null;
+  email: string | null;
+  phone: string | null;
+  website: string | null;
+  address: string | null;
+  businessType: string | null;
+  tierId: string | null;
+  membershipStatus: CrmMembershipStatus;
+  renewalDate: string | null;
+  joinDate: string | null;
+  notes: string | null;
+  tags: string | null;
+  assignedTeamMember: string | null;
+  socialFacebook: string | null;
+  socialInstagram: string | null;
+  socialTwitter: string | null;
+  socialLinkedin: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CrmContactInput = Partial<Omit<CrmContact, 'id' | 'tenantId' | 'createdAt' | 'updatedAt'>> & { businessName: string };
+
+export type CrmContactFilters = {
+  search?: string;
+  membershipStatus?: string;
+  tierId?: string;
+  renewalStatus?: 'overdue' | 'upcoming';
+  renewalMonth?: string;
+};
+
+export type CrmActivityType = 'call' | 'email' | 'meeting' | 'note' | 'renewal_conversation' | 'invoice_follow_up' | 'general_update';
+
+export type CrmActivity = {
+  id: string;
+  tenantId: string;
+  contactId: string;
+  type: CrmActivityType;
+  activityDate: string;
+  teamMember: string | null;
+  notes: string | null;
+  followUpDate: string | null;
+  createdAt: string;
+};
+
+export type CrmActivityInput = {
+  type: CrmActivityType;
+  activityDate: string;
+  teamMember?: string | null;
+  notes?: string | null;
+  followUpDate?: string | null;
+};
+
+export type CrmTaskStatus = 'to_do' | 'in_progress' | 'done';
+export type CrmTaskPriority = 'low' | 'medium' | 'high';
+
+export type CrmTask = {
+  id: string;
+  tenantId: string;
+  contactId: string | null;
+  title: string;
+  dueDate: string | null;
+  assignedTo: string | null;
+  priority: CrmTaskPriority;
+  status: CrmTaskStatus;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+  contactName?: string | null; // present on dashboard's upcomingTasks only
+};
+
+export type CrmTaskInput = {
+  contactId?: string | null;
+  title: string;
+  dueDate?: string | null;
+  assignedTo?: string | null;
+  priority?: CrmTaskPriority;
+  status?: CrmTaskStatus;
+  notes?: string | null;
+};
+
+export type CrmTaskFilters = {
+  status?: string;
+  assignedTo?: string;
+  contactId?: string;
+  overdue?: 'true';
+  upcoming?: 'true';
+};
+
+export type CrmContactDetail = CrmContact & { activities: CrmActivity[]; tasks: CrmTask[]; invoices: CrmInvoice[] };
+
+export type CrmInvoiceStatus = 'draft' | 'sent' | 'paid' | 'overdue' | 'cancelled';
+
+export type CrmInvoiceItem = { id: string; invoiceId: string; description: string; quantity: string; unitPriceCents: number; vatRate: string; sortOrder: number };
+export type CrmInvoiceItemInput = { description: string; quantity?: number; unitPriceCents: number; vatRate?: number; sortOrder?: number };
+
+export type CrmInvoicePayment = { id: string; invoiceId: string; paymentDate: string; amountCents: number; note: string | null; createdAt: string };
+
+export type CrmInvoice = {
+  id: string;
+  tenantId: string;
+  invoiceNumber: string;
+  contactId: string;
+  status: CrmInvoiceStatus;
+  invoiceDate: string;
+  dueDate: string | null;
+  subtotalCents: number;
+  vatCents: number;
+  totalCents: number;
+  paymentTerms: string | null;
+  notes: string | null;
+  poNumber: string | null;
+  reference: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type CrmInvoiceDetail = CrmInvoice & {
+  items: CrmInvoiceItem[];
+  payments: CrmInvoicePayment[];
+  contact: CrmContact;
+  amountPaidCents: number;
+  amountDueCents: number;
+};
+
+export type CrmInvoiceInput = {
+  contactId: string;
+  invoiceDate: string;
+  dueDate?: string | null;
+  paymentTerms?: string | null;
+  notes?: string | null;
+  poNumber?: string | null;
+  reference?: string | null;
+  items: CrmInvoiceItemInput[];
+};
+
+export type CrmSettings = {
+  tenantId: string;
+  orgName: string | null;
+  invoiceAddress: string | null;
+  invoiceEmail: string | null;
+  vatNumber: string | null;
+  vatRatePercent: string;
+  invoicePrefix: string;
+  nextInvoiceNumber: number;
+  paymentTerms: string | null;
+  bankDetails: string | null;
+  defaultInvoiceNotes: string | null;
+  brandColor: string | null;
+  companyRegistrationNumber: string | null;
+  updatedAt: string;
+};
+
+export type CrmDashboard = {
+  contactCounts: Record<string, number>;
+  pendingRenewalsCount: number;
+  upcomingRenewals: CrmContact[];
+  overdueTasksCount: number;
+  upcomingTasks: CrmTask[];
+  invoices: { outstandingCount: number; totalOutstandingCents: number; overdueCount: number };
+};
+
+export type CrmXeroResult =
+  | { connected: false }
+  | { connected: true; error: string }
+  | {
+      connected: true;
+      tenantName: string | null;
+      count: number;
+      totalOutstandingCents: number;
+      overdueCount: number;
+      invoices: { id: string; number: string; contact: string; amountDueCents: number; totalCents: number; dueDate: string | null; status: string; overdue: boolean }[];
+    };

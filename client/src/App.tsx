@@ -3,6 +3,7 @@ import { PublicLayout } from './layouts/PublicLayout.tsx';
 import { PlatformLayout } from './layouts/PlatformLayout.tsx';
 import { TenantLayout } from './layouts/TenantLayout.tsx';
 import { RouteGuard } from './layouts/RouteGuard.tsx';
+import { RequireModule } from './layouts/RequireModule.tsx';
 import Home from './pages/public/Home.tsx';
 import Features from './pages/public/Features.tsx';
 import Pricing from './pages/public/Pricing.tsx';
@@ -29,6 +30,16 @@ import IntegrationDetail from './pages/tenant/IntegrationDetail.tsx';
 import ToolkitCategory from './pages/tenant/ToolkitCategory.tsx';
 import Modules from './pages/tenant/Modules.tsx';
 import Billing from './pages/tenant/Billing.tsx';
+import CrmDashboard from './pages/crm/CrmDashboard.tsx';
+import CrmContacts from './pages/crm/CrmContacts.tsx';
+import CrmContactProfile from './pages/crm/CrmContactProfile.tsx';
+import CrmInvoices from './pages/crm/CrmInvoices.tsx';
+import CrmInvoiceForm from './pages/crm/CrmInvoiceForm.tsx';
+import CrmInvoiceDetail from './pages/crm/CrmInvoiceDetail.tsx';
+import CrmRenewals from './pages/crm/CrmRenewals.tsx';
+import CrmTasks from './pages/crm/CrmTasks.tsx';
+import CrmSettings from './pages/crm/CrmSettings.tsx';
+import CrmXero from './pages/crm/CrmXero.tsx';
 
 export default function App() {
   return (
@@ -71,6 +82,19 @@ export default function App() {
           <Route path="billing" element={<Billing />} />
           <Route element={<RouteGuard allowedRoles={['tenant_admin']} />}>
             <Route path="settings" element={<BusinessSettings />} />
+          </Route>
+          <Route path="crm" element={<RequireModule moduleKey="crm" />}>
+            <Route index element={<CrmDashboard />} />
+            <Route path="contacts" element={<CrmContacts />} />
+            <Route path="contacts/:contactId" element={<CrmContactProfile />} />
+            <Route path="invoices" element={<CrmInvoices />} />
+            <Route path="invoices/new" element={<CrmInvoiceForm />} />
+            <Route path="invoices/:invoiceId" element={<CrmInvoiceDetail />} />
+            <Route path="invoices/:invoiceId/edit" element={<CrmInvoiceForm />} />
+            <Route path="renewals" element={<CrmRenewals />} />
+            <Route path="tasks" element={<CrmTasks />} />
+            <Route path="settings" element={<CrmSettings />} />
+            <Route path="xero" element={<CrmXero />} />
           </Route>
         </Route>
       </Route>

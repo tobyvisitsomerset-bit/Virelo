@@ -43,6 +43,13 @@
       "when": 1786370398843,
       "tag": "0005_noisy_tarantula",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1786372968414,
+      "tag": "0006_aromatic_lady_vermin",
+      "breakpoints": true
     }
   ]
 }

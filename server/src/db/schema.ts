@@ -6,6 +6,8 @@ import {
   text,
   boolean,
   integer,
+  numeric,
+  date,
   jsonb,
   bigserial,
   timestamp,
@@ -30,6 +32,20 @@ export const syncStatusEnum = pgEnum('sync_status', ['success', 'error']);
 export const emailStatusEnum = pgEnum('email_status', ['sent', 'failed', 'pending']);
 export const moduleCatalogStatusEnum = pgEnum('module_catalog_status', ['planned', 'available']);
 export const subscriptionStatusEnum = pgEnum('subscription_status', ['trialing', 'active', 'past_due', 'canceled']);
+export const crmInvoiceStatusEnum = pgEnum('crm_invoice_status', ['draft', 'sent', 'paid', 'overdue', 'cancelled']);
+export const crmBillingPeriodEnum = pgEnum('crm_billing_period', ['annual', 'monthly', 'one_off']);
+export const crmTaskStatusEnum = pgEnum('crm_task_status', ['to_do', 'in_progress', 'done']);
+export const crmTaskPriorityEnum = pgEnum('crm_task_priority', ['low', 'medium', 'high']);
+export const crmMembershipStatusEnum = pgEnum('crm_membership_status', ['active', 'pending', 'expired', 'cancelled']);
+export const crmActivityTypeEnum = pgEnum('crm_activity_type', [
+  'call',
+  'email',
+  'meeting',
+  'note',
+  'renewal_conversation',
+  'invoice_follow_up',
+  'general_update',
+]);
 
 // ---------------------------------------------------------------------------
 // Core tenancy & identity
@@ -373,4 +389,199 @@ export const emails = pgTable('emails', {
 export const platformSettings = pgTable('platform_settings', {
   key: text('key').primaryKey(),
   value: text('value'),
+});
+
+// ---------------------------------------------------------------------------
+// CRM module — contacts, membership tiers, invoicing, renewals, tasks.
+// Ported from the single-tenant Visit Somerset Digital Toolkit's proven
+// Membership CRM, made properly multi-tenant (every top-level table scoped
+// by its own tenantId, not just inferred via a join — same defense-in-depth
+// convention as the rest of this file). Money is stored as integer cents
+// rather than the Toolkit's SQLite REAL columns, to avoid float rounding in
+// invoice totals. Invoice items/payments don't carry their own tenantId —
+// they're only ever queried through their parent invoice, which is itself
+// tenant-checked, and cascade-delete with it.
+// ---------------------------------------------------------------------------
+
+export const crmTiers = pgTable(
+  'crm_tiers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    name: text('name').notNull(),
+    priceCents: integer('price_cents').notNull().default(0),
+    billingPeriod: crmBillingPeriodEnum('billing_period').notNull().default('annual'),
+    vatExempt: boolean('vat_exempt').notNull().default(false),
+    benefits: text('benefits'),
+    active: boolean('active').notNull().default(true),
+    isDefault: boolean('is_default').notNull().default(false),
+    sortOrder: integer('sort_order').notNull().default(0),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [uniqueIndex('idx_crm_tiers_tenant_name').on(table.tenantId, table.name)]
+);
+
+export const crmContacts = pgTable(
+  'crm_contacts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    businessName: text('business_name').notNull(),
+    contactName: text('contact_name'),
+    email: text('email'),
+    phone: text('phone'),
+    website: text('website'),
+    address: text('address'),
+    businessType: text('business_type'),
+    tierId: uuid('tier_id').references(() => crmTiers.id, { onDelete: 'set null' }),
+    membershipStatus: crmMembershipStatusEnum('membership_status').notNull().default('pending'),
+    renewalDate: date('renewal_date', { mode: 'string' }),
+    joinDate: date('join_date', { mode: 'string' }),
+    notes: text('notes'),
+    tags: text('tags'),
+    assignedTeamMember: text('assigned_team_member'),
+    socialFacebook: text('social_facebook'),
+    socialInstagram: text('social_instagram'),
+    socialTwitter: text('social_twitter'),
+    socialLinkedin: text('social_linkedin'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('idx_crm_contacts_tenant_status').on(table.tenantId, table.membershipStatus),
+    index('idx_crm_contacts_tenant_tier').on(table.tenantId, table.tierId),
+  ]
+);
+
+export const crmActivities = pgTable(
+  'crm_activities',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => crmContacts.id, { onDelete: 'cascade' }),
+    type: crmActivityTypeEnum('type').notNull(),
+    activityDate: date('activity_date', { mode: 'string' }).notNull(),
+    teamMember: text('team_member'),
+    notes: text('notes'),
+    followUpDate: date('follow_up_date', { mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_crm_activities_contact').on(table.contactId)]
+);
+
+export const crmTasks = pgTable(
+  'crm_tasks',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    // Nullable — a task doesn't have to be attached to a contact.
+    contactId: uuid('contact_id').references(() => crmContacts.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    dueDate: date('due_date', { mode: 'string' }),
+    assignedTo: text('assigned_to'),
+    priority: crmTaskPriorityEnum('priority').notNull().default('medium'),
+    status: crmTaskStatusEnum('status').notNull().default('to_do'),
+    notes: text('notes'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('idx_crm_tasks_tenant_status').on(table.tenantId, table.status),
+    index('idx_crm_tasks_contact').on(table.contactId),
+  ]
+);
+
+export const crmInvoices = pgTable(
+  'crm_invoices',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    invoiceNumber: text('invoice_number').notNull(),
+    contactId: uuid('contact_id')
+      .notNull()
+      .references(() => crmContacts.id, { onDelete: 'cascade' }),
+    status: crmInvoiceStatusEnum('status').notNull().default('draft'),
+    invoiceDate: date('invoice_date', { mode: 'string' }).notNull(),
+    dueDate: date('due_date', { mode: 'string' }),
+    subtotalCents: integer('subtotal_cents').notNull().default(0),
+    vatCents: integer('vat_cents').notNull().default(0),
+    totalCents: integer('total_cents').notNull().default(0),
+    paymentTerms: text('payment_terms'),
+    notes: text('notes'),
+    poNumber: text('po_number'),
+    reference: text('reference'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('idx_crm_invoices_tenant_number').on(table.tenantId, table.invoiceNumber),
+    index('idx_crm_invoices_tenant_status').on(table.tenantId, table.status),
+    index('idx_crm_invoices_contact').on(table.contactId),
+  ]
+);
+
+export const crmInvoiceItems = pgTable(
+  'crm_invoice_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => crmInvoices.id, { onDelete: 'cascade' }),
+    description: text('description').notNull(),
+    quantity: numeric('quantity', { precision: 10, scale: 2 }).notNull().default('1'),
+    unitPriceCents: integer('unit_price_cents').notNull().default(0),
+    vatRate: numeric('vat_rate', { precision: 5, scale: 2 }).notNull().default('20'),
+    sortOrder: integer('sort_order').notNull().default(0),
+  },
+  (table) => [index('idx_crm_invoice_items_invoice').on(table.invoiceId)]
+);
+
+export const crmInvoicePayments = pgTable(
+  'crm_invoice_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => crmInvoices.id, { onDelete: 'cascade' }),
+    paymentDate: date('payment_date', { mode: 'string' }).notNull(),
+    amountCents: integer('amount_cents').notNull(),
+    note: text('note'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_crm_invoice_payments_invoice').on(table.invoiceId)]
+);
+
+// One row per tenant (tenantId as PK, same singleton pattern as
+// onboardingProgress) — org/invoice defaults used by the PDF generator and
+// invoice-number sequencer.
+export const crmSettings = pgTable('crm_settings', {
+  tenantId: uuid('tenant_id')
+    .primaryKey()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  orgName: text('org_name'),
+  invoiceAddress: text('invoice_address'),
+  invoiceEmail: text('invoice_email'),
+  vatNumber: text('vat_number'),
+  vatRatePercent: numeric('vat_rate_percent', { precision: 5, scale: 2 }).notNull().default('20'),
+  invoicePrefix: text('invoice_prefix').notNull().default('INV-'),
+  nextInvoiceNumber: integer('next_invoice_number').notNull().default(1),
+  paymentTerms: text('payment_terms'),
+  bankDetails: text('bank_details'),
+  defaultInvoiceNotes: text('default_invoice_notes'),
+  brandColor: text('brand_color'),
+  companyRegistrationNumber: text('company_registration_number'),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

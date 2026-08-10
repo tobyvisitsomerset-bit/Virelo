@@ -24,6 +24,7 @@ import {
 import { useAuth } from '../lib/auth.tsx';
 import { api, type IntegrationStatus } from '../lib/api.ts';
 import { groupByCategory, categorySlug } from '../lib/integrationCategories.ts';
+import { ModulesProvider, useModuleEnabled } from '../lib/modules.tsx';
 
 type NavItem = { to: string; label: string; icon: ReactNode; end?: boolean };
 // `to` is optional — most group headers (Dashboard/Manage/Activity) are
@@ -46,10 +47,19 @@ const CATEGORY_ICONS: Record<string, ReactNode> = {
 };
 
 export function TenantLayout() {
+  return (
+    <ModulesProvider>
+      <TenantLayoutInner />
+    </ModulesProvider>
+  );
+}
+
+function TenantLayoutInner() {
   const { user, supportSession, logout } = useAuth();
   const navigate = useNavigate();
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ dashboard: true, toolkit: true, manage: true, activity: true });
+  const crmEnabled = useModuleEnabled('crm');
 
   // A platform_owner only ever reaches this layout while in an active
   // Support Mode session (see App.tsx's RouteGuard) — treat them as
@@ -99,6 +109,7 @@ export function TenantLayout() {
       key: 'manage',
       label: 'Manage',
       items: [
+        ...(crmEnabled ? [{ to: '/tenant/crm', label: 'CRM', icon: <CrmIcon /> }] : []),
         { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
         { to: '/tenant/modules', label: 'App Store', icon: <GridIcon /> },
         { to: '/tenant/users', label: 'Users', icon: <UsersIcon /> },
