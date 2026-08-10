@@ -260,6 +260,28 @@ export const tenantModules = pgTable(
 );
 
 // ---------------------------------------------------------------------------
+// Dashboard preferences — per-user Overview customization (which widgets a
+// given user has hidden). One row per user, not per tenant, so teammates on
+// the same tenant can each tailor their own view. Stored as a hidden-set
+// (not a full widget list with a visible flag) so new widgets — e.g. a
+// newly connected integration — default to visible without needing a
+// backfill.
+// ---------------------------------------------------------------------------
+
+export const dashboardPreferences = pgTable('dashboard_preferences', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  tenantId: uuid('tenant_id')
+    .notNull()
+    .references(() => tenants.id, { onDelete: 'cascade' }),
+  userId: uuid('user_id')
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  hiddenWidgets: jsonb('hidden_widgets').notNull().default([]),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+// ---------------------------------------------------------------------------
 // Subscription plans (placeholder billing)
 // ---------------------------------------------------------------------------
 

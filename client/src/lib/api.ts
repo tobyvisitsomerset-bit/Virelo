@@ -211,6 +211,10 @@ export const api = {
     request<{ ok: true }>(`/tenant/modules/${moduleId}/toggle`, { method: 'PUT', body: JSON.stringify({ enabled }) }),
 
   tenantBilling: () => request<{ subscription: TenantSubscription | null }>('/tenant/billing'),
+
+  dashboardPreferences: () => request<{ hiddenWidgets: string[] }>('/tenant/dashboard-preferences'),
+  updateDashboardPreferences: (hiddenWidgets: string[]) =>
+    request<{ hiddenWidgets: string[] }>('/tenant/dashboard-preferences', { method: 'PUT', body: JSON.stringify({ hiddenWidgets }) }),
 };
 
 export type SubscriptionPlan = {

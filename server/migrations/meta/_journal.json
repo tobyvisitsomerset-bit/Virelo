@@ -15,6 +15,13 @@
       "when": 1786023080081,
       "tag": "0001_free_slapstick",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1786358058065,
+      "tag": "0002_daily_skin",
+      "breakpoints": true
     }
   ]
 }
