@@ -41,8 +41,11 @@ export async function setModuleEnabled(tenantId: string, moduleId: string, enabl
 export async function seedModuleCatalog() {
   // 'available' modules can be toggled on/off by a tenant today (the
   // toggle is disabled in the UI for 'planned' ones) — Toolkit, Analytics,
-  // CRM, Website Audits, and Reporting have real pages behind them; the
-  // rest are still placeholders.
+  // CRM, Website Audits, Reporting, and RED TEAM have real pages behind
+  // them; the rest are still placeholders. RED TEAM works fully once
+  // ANTHROPIC_API_KEY is set on Railway — until then it reports itself as
+  // "not connected" rather than being hidden, same graceful-disabled
+  // pattern used elsewhere for unconfigured integrations.
   const seedModules = [
     { key: 'toolkit', name: 'Digital Toolkit', description: 'Audits, listings, and content management.', icon: 'audit', sortOrder: 1, status: 'available' as const },
     { key: 'analytics', name: 'Analytics', description: 'Traffic, engagement, and performance reporting.', icon: 'analytics', sortOrder: 2, status: 'available' as const },
@@ -51,6 +54,7 @@ export async function seedModuleCatalog() {
     { key: 'cms', name: 'Content Management', description: 'Manage website content and pages.', icon: 'website', sortOrder: 5, status: 'planned' as const },
     { key: 'website_audits', name: 'Website Audits', description: 'Structured website and content audits.', icon: 'audit', sortOrder: 6, status: 'available' as const },
     { key: 'reporting', name: 'Reporting', description: 'Cross-module reporting and dashboards.', icon: 'analytics', sortOrder: 7, status: 'available' as const },
+    { key: 'red_team', name: 'RED TEAM', description: 'Adversarial AI governance and critique reviews.', icon: 'shield', sortOrder: 8, status: 'available' as const },
   ];
 
   // onConflictDoUpdate (not onConflictDoNothing) — this is a catalog table,

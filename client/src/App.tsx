@@ -44,6 +44,8 @@ import AuditsDashboard from './pages/audits/AuditsDashboard.tsx';
 import AuditRun from './pages/audits/AuditRun.tsx';
 import AuditDetail from './pages/audits/AuditDetail.tsx';
 import ReportingDashboard from './pages/reporting/ReportingDashboard.tsx';
+import RedTeam from './pages/redteam/RedTeam.tsx';
+import RedTeamHistory from './pages/redteam/RedTeamHistory.tsx';
 
 export default function App() {
   return (
@@ -107,6 +109,10 @@ export default function App() {
           </Route>
           <Route path="reporting" element={<RequireModule moduleKey="reporting" />}>
             <Route index element={<ReportingDashboard />} />
+          </Route>
+          <Route path="redteam" element={<RequireModule moduleKey="red_team" />}>
+            <Route index element={<RedTeam />} />
+            <Route path="history" element={<RedTeamHistory />} />
           </Route>
         </Route>
       </Route>

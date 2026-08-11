@@ -39,4 +39,10 @@ export const config = {
   xeroClientSecret: process.env.XERO_CLIENT_SECRET,
   instagramClientId: process.env.INSTAGRAM_CLIENT_ID,
   instagramClientSecret: process.env.INSTAGRAM_CLIENT_SECRET,
+  // One shared platform-level key (like the OAuth client credentials
+  // above), not per-tenant — undefined until Toby adds it, validated
+  // lazily in claudeService.ts so the app boots fine without it. RED TEAM
+  // reports itself as "not connected" until this is set.
+  anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+  claudeModel: process.env.CLAUDE_MODEL || 'claude-sonnet-5',
 };

@@ -20,6 +20,7 @@ import {
   CrmIcon,
   AuditIcon,
   ClockIcon,
+  ShieldIcon,
 } from '../components/icons.tsx';
 import { useAuth } from '../lib/auth.tsx';
 import { api, type IntegrationStatus } from '../lib/api.ts';
@@ -62,6 +63,7 @@ function TenantLayoutInner() {
   const crmEnabled = useModuleEnabled('crm');
   const auditsEnabled = useModuleEnabled('website_audits');
   const reportingEnabled = useModuleEnabled('reporting');
+  const redTeamEnabled = useModuleEnabled('red_team');
 
   // A platform_owner only ever reaches this layout while in an active
   // Support Mode session (see App.tsx's RouteGuard) — treat them as
@@ -114,6 +116,7 @@ function TenantLayoutInner() {
         ...(crmEnabled ? [{ to: '/tenant/crm', label: 'CRM', icon: <CrmIcon /> }] : []),
         ...(auditsEnabled ? [{ to: '/tenant/audits', label: 'Website Audits', icon: <AuditIcon /> }] : []),
         ...(reportingEnabled ? [{ to: '/tenant/reporting', label: 'Reporting', icon: <AnalyticsIcon /> }] : []),
+        ...(redTeamEnabled ? [{ to: '/tenant/redteam', label: 'RED TEAM', icon: <ShieldIcon /> }] : []),
         { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
         { to: '/tenant/modules', label: 'App Store', icon: <GridIcon /> },
         { to: '/tenant/users', label: 'Users', icon: <UsersIcon /> },

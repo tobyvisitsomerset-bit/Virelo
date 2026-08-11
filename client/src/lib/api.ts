@@ -279,6 +279,14 @@ export const api = {
 
   // --- Reporting ----------------------------------------------------------
   reportingSummary: () => request<ReportingSummary>('/tenant/reporting'),
+
+  // --- RED TEAM -------------------------------------------------------------
+  redTeamStatus: () => request<{ enabled: boolean }>('/tenant/redteam/status'),
+  runRedTeamReview: (data: { content: string; mode?: string; level?: number }) =>
+    request<{ review: string; id: string }>('/tenant/redteam/review', { method: 'POST', body: JSON.stringify(data) }),
+  redTeamHistory: () => request<{ reviews: RedTeamReviewSummary[] }>('/tenant/redteam/history'),
+  redTeamReview: (id: string) => request<{ review: RedTeamReview }>(`/tenant/redteam/history/${id}`),
+  deleteRedTeamReview: (id: string) => request<{ ok: true }>(`/tenant/redteam/history/${id}`, { method: 'DELETE' }),
 };
 
 export type SubscriptionPlan = {
@@ -690,3 +698,16 @@ export type ReportingSummary = {
     connected: { provider: string; name: string; iconSlug?: string; lastSyncedAt: string | null; lastMetrics: NormalizedMetric[] | null }[];
   };
 };
+
+// --- RED TEAM ----------------------------------------------------------
+
+export type RedTeamReviewSummary = {
+  id: string;
+  content: string;
+  mode: string | null;
+  level: number;
+  createdBy: string | null;
+  createdAt: string;
+};
+
+export type RedTeamReview = RedTeamReviewSummary & { tenantId: string; review: string };

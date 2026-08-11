@@ -709,3 +709,29 @@ export const auditBrokenLinks = pgTable(
   },
   (table) => [index('idx_audit_broken_links_audit').on(table.auditId)]
 );
+
+// ---------------------------------------------------------------------------
+// RED TEAM module — adversarial AI governance/critique reviews, ported from
+// the Toolkit's proven implementation (same BASE_PROMPT/specialist-modes/
+// challenge-levels framework, retrieved verbatim from the session where it
+// was originally built and tested). `mode` is validated against a known
+// list at the route layer rather than a DB enum, since it's really just a
+// system-prompt selector, not a state machine.
+// ---------------------------------------------------------------------------
+
+export const redTeamReviews = pgTable(
+  'red_team_reviews',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    content: text('content').notNull(),
+    mode: text('mode'),
+    level: integer('level').notNull().default(3),
+    review: text('review').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_red_team_reviews_tenant_created').on(table.tenantId, table.createdAt)]
+);

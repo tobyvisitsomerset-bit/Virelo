@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, type TenantModule } from '../../lib/api.ts';
 import { Button } from '../../components/Button.tsx';
-import { AuditIcon, AnalyticsIcon, CrmIcon, AiIcon, WebsiteIcon, GridIcon } from '../../components/icons.tsx';
+import { AuditIcon, AnalyticsIcon, CrmIcon, AiIcon, WebsiteIcon, ShieldIcon, GridIcon } from '../../components/icons.tsx';
 
 const MODULE_ICONS: Record<string, typeof GridIcon> = {
   audit: AuditIcon,
@@ -9,6 +9,7 @@ const MODULE_ICONS: Record<string, typeof GridIcon> = {
   crm: CrmIcon,
   ai: AiIcon,
   website: WebsiteIcon,
+  shield: ShieldIcon,
 };
 
 export default function Modules() {
