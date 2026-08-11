@@ -43,6 +43,7 @@ import CrmXero from './pages/crm/CrmXero.tsx';
 import AuditsDashboard from './pages/audits/AuditsDashboard.tsx';
 import AuditRun from './pages/audits/AuditRun.tsx';
 import AuditDetail from './pages/audits/AuditDetail.tsx';
+import ReportingDashboard from './pages/reporting/ReportingDashboard.tsx';
 
 export default function App() {
   return (
@@ -103,6 +104,9 @@ export default function App() {
             <Route index element={<AuditsDashboard />} />
             <Route path="new" element={<AuditRun />} />
             <Route path=":auditId" element={<AuditDetail />} />
+          </Route>
+          <Route path="reporting" element={<RequireModule moduleKey="reporting" />}>
+            <Route index element={<ReportingDashboard />} />
           </Route>
         </Route>
       </Route>

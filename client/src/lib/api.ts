@@ -276,6 +276,9 @@ export const api = {
   updateAuditIssueStatus: (auditId: string, issueId: string, status: AuditIssue['status']) =>
     request<{ issue: AuditIssue }>(`/tenant/audits/${auditId}/issues/${issueId}`, { method: 'PUT', body: JSON.stringify({ status }) }),
   auditPdfUrl: (id: string, mode: 'inline' | 'download' = 'inline') => `/api/tenant/audits/${id}/pdf${mode === 'download' ? '?mode=download' : ''}`,
+
+  // --- Reporting ----------------------------------------------------------
+  reportingSummary: () => request<ReportingSummary>('/tenant/reporting'),
 };
 
 export type SubscriptionPlan = {
@@ -660,4 +663,30 @@ export type AuditDetail = Audit & {
   contact: CrmContact | null;
   auditedByName: string | null;
   previousAudits: { id: string; overallScore: number | null; status: AuditStatus; createdAt: string }[];
+};
+
+// --- Reporting -------------------------------------------------------------
+
+export type ReportingSummary = {
+  crm: {
+    contactCounts: Record<string, number>;
+    activeContacts: number;
+    renewalsDueCount: number;
+    outstandingInvoiceCount: number;
+    totalOutstandingCents: number;
+    overdueInvoiceCount: number;
+  };
+  audits: {
+    siteCount: number;
+    averageScore: number | null;
+    sitesWithCriticalIssues: number;
+    auditsLast30Days: number;
+    scoreHistoryUrl: string | null;
+    scoreHistory: { createdAt: string; overallScore: number | null }[];
+  };
+  integrations: {
+    connectedCount: number;
+    catalogCount: number;
+    connected: { provider: string; name: string; iconSlug?: string; lastSyncedAt: string | null; lastMetrics: NormalizedMetric[] | null }[];
+  };
 };
