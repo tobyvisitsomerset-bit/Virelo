@@ -6,6 +6,7 @@ import { PricingCard } from '../../components/PricingCard.tsx';
 import { FaqAccordion } from '../../components/FaqAccordion.tsx';
 import { ScreenshotPlaceholder } from '../../components/ScreenshotPlaceholder.tsx';
 import { SavingsCalculator } from '../../components/SavingsCalculator.tsx';
+import { CostStackCalculator } from '../../components/CostStackCalculator.tsx';
 import { MarketingHealthCheck } from '../../components/MarketingHealthCheck.tsx';
 import { BrandIcon } from '../../components/BrandIcon.tsx';
 import {
@@ -79,10 +80,6 @@ const useCaseIcons: Record<UseCaseIcon, typeof GridIcon> = {
   users: UsersIcon,
   automation: AutomationIcon,
 };
-
-const costStackTotal = costStackItems.reduce((sum, item) => sum + item.monthlyCost, 0);
-const costStackSavings = costStackTotal - costStackVirelo.monthlyCost;
-const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 });
 
 export default function Home() {
   return (
@@ -185,40 +182,9 @@ export default function Home() {
           <SectionHeading
             eyebrow="The old way vs. Virelo"
             title="What you're probably paying for right now"
-            subtitle="Illustrative typical costs for the standalone tools Virelo replaces — actual pricing varies by provider and plan."
+            subtitle="Tick the tools you actually pay for and adjust the costs — these start from example figures, not verified market pricing, so make them yours."
           />
-          <div className="w-full overflow-hidden rounded-2xl border border-ink-100 bg-white shadow-card">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-ink-100 bg-ink-50 text-ink-500">
-                  <th className="px-6 py-3 font-medium">What you need</th>
-                  <th className="px-6 py-3 font-medium">Typical cost without Virelo</th>
-                  <th className="px-6 py-3 font-medium">With Virelo</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink-100">
-                {costStackItems.map((item) => (
-                  <tr key={item.label}>
-                    <td className="px-6 py-3.5 text-ink-900">{item.label}</td>
-                    <td className="px-6 py-3.5 text-ink-500">{currency.format(item.monthlyCost)}/mo</td>
-                    <td className="px-6 py-3.5 font-medium text-emerald-600">Included</td>
-                  </tr>
-                ))}
-                <tr className="bg-ink-50/60 font-semibold text-ink-900">
-                  <td className="px-6 py-4">Total</td>
-                  <td className="px-6 py-4">{currency.format(costStackTotal)}/mo</td>
-                  <td className="px-6 py-4 text-brand-600">
-                    From {currency.format(costStackVirelo.monthlyCost)}/mo ({costStackVirelo.planName})
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <p className="text-center text-sm text-ink-500">
-            That&rsquo;s up to <span className="font-semibold text-ink-900">{currency.format(costStackSavings)}/month</span>{' '}
-            (over <span className="font-semibold text-ink-900">{currency.format(costStackSavings * 12)}/year</span>) back in your
-            budget.
-          </p>
+          <CostStackCalculator items={costStackItems} virelo={costStackVirelo} />
         </Container>
       </section>
 

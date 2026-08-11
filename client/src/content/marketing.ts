@@ -144,10 +144,15 @@ export const integrationLogos: { name: string; slug: string }[] = [
   { name: 'Xero', slug: 'xero' },
 ];
 
-// Illustrative typical costs for the standalone tools/services Virelo
-// replaces — approximate, not sourced from any specific competitor's
-// current pricing, and labelled as such wherever shown.
-export const costStackItems: { label: string; monthlyCost: number }[] = [
+export type CostStackItem = { label: string; monthlyCost: number };
+
+// Example starting points only — not sourced from any specific
+// competitor's current pricing, not verified market data. Used to
+// pre-populate CostStackCalculator.tsx's editable rows so the section
+// isn't empty on first paint; every value is user-editable there, and the
+// component itself repeats the "example, not a quote" disclaimer next to
+// the numbers rather than relying on this comment alone.
+export const costStackItems: CostStackItem[] = [
   { label: 'Analytics & reporting tool', monthlyCost: 29 },
   { label: 'Social media analytics tool', monthlyCost: 49 },
   { label: 'Email marketing platform', monthlyCost: 35 },
