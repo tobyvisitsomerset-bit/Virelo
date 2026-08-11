@@ -46,6 +46,9 @@ export const crmActivityTypeEnum = pgEnum('crm_activity_type', [
   'invoice_follow_up',
   'general_update',
 ]);
+export const auditStatusEnum = pgEnum('audit_status', ['running', 'completed', 'failed']);
+export const auditIssueSeverityEnum = pgEnum('audit_issue_severity', ['critical', 'warning', 'minor']);
+export const auditIssueStatusEnum = pgEnum('audit_issue_status', ['open', 'fixed', 'ignored']);
 
 // ---------------------------------------------------------------------------
 // Core tenancy & identity
@@ -585,3 +588,124 @@ export const crmSettings = pgTable('crm_settings', {
   companyRegistrationNumber: text('company_registration_number'),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+// ---------------------------------------------------------------------------
+// Website Audits module — crawl a tenant's own site (or a CRM contact's, if
+// linked), score it, list findings. Ported from the single-tenant Visit
+// Somerset Digital Toolkit's audit engine, which turned out to already be
+// fully generic (crawl mechanics, issue detection, scoring are pure
+// functions of "a URL and its crawled pages" — the only thing that didn't
+// port was one CSS-selector list scoped to VS's own CMS template, dropped
+// entirely here). No performanceScore column — the Toolkit's own
+// "Performance" category was provisioned for but never actually
+// implemented anywhere, so it isn't ported as a fake always-100 category;
+// the other 5 categories' weights are rescaled to 100% instead (see
+// audits/scoring.ts).
+// ---------------------------------------------------------------------------
+
+export const websiteAudits = pgTable(
+  'website_audits',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id, { onDelete: 'cascade' }),
+    // Optional — lets an agency tie "this client's site health" to the
+    // client's CRM contact, but an audit works standalone with just a URL
+    // if CRM isn't installed or the tenant doesn't pick one.
+    contactId: uuid('contact_id').references(() => crmContacts.id, { onDelete: 'set null' }),
+    websiteUrl: text('website_url').notNull(),
+    label: text('label'),
+    status: auditStatusEnum('status').notNull().default('running'),
+    overallScore: integer('overall_score'),
+    technicalScore: integer('technical_score'),
+    metadataScore: integer('metadata_score'),
+    contentScore: integer('content_score'),
+    accessibilityScore: integer('accessibility_score'),
+    linkHealthScore: integer('link_health_score'),
+    pagesCrawled: integer('pages_crawled').notNull().default(0),
+    linksChecked: integer('links_checked').notNull().default(0),
+    criticalIssueCount: integer('critical_issue_count').notNull().default(0),
+    warningIssueCount: integer('warning_issue_count').notNull().default(0),
+    passedCheckCount: integer('passed_check_count').notNull().default(0),
+    brokenLinkCount: integer('broken_link_count').notNull().default(0),
+    // The real logged-in account that triggered this run, for
+    // accountability — captured server-side from the session, not
+    // user-editable. Same pattern as integrations.connectedBy.
+    auditedBy: uuid('audited_by').references(() => users.id, { onDelete: 'set null' }),
+    errorMessage: text('error_message'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    completedAt: timestamp('completed_at', { withTimezone: true }),
+  },
+  (table) => [
+    index('idx_website_audits_tenant_created').on(table.tenantId, table.createdAt),
+    index('idx_website_audits_tenant_contact').on(table.tenantId, table.contactId),
+    index('idx_website_audits_tenant_url').on(table.tenantId, table.websiteUrl),
+  ]
+);
+
+export const auditCrawledPages = pgTable(
+  'audit_crawled_pages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    auditId: uuid('audit_id')
+      .notNull()
+      .references(() => websiteAudits.id, { onDelete: 'cascade' }),
+    pageUrl: text('page_url').notNull(),
+    statusCode: integer('status_code'),
+    finalUrl: text('final_url'),
+    title: text('title'),
+    metaDescription: text('meta_description'),
+    h1: text('h1'),
+    h2Count: integer('h2_count').notNull().default(0),
+    wordCount: integer('word_count').notNull().default(0),
+    imageCount: integer('image_count').notNull().default(0),
+    missingAltCount: integer('missing_alt_count').notNull().default(0),
+    internalLinksCount: integer('internal_links_count').notNull().default(0),
+    externalLinksCount: integer('external_links_count').notNull().default(0),
+    redirectsCount: integer('redirects_count').notNull().default(0),
+    hasHttps: boolean('has_https').notNull().default(false),
+    hasCanonical: boolean('has_canonical').notNull().default(false),
+    hasViewport: boolean('has_viewport').notNull().default(false),
+  },
+  (table) => [index('idx_audit_crawled_pages_audit').on(table.auditId)]
+);
+
+export const auditIssues = pgTable(
+  'audit_issues',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    auditId: uuid('audit_id')
+      .notNull()
+      .references(() => websiteAudits.id, { onDelete: 'cascade' }),
+    issueType: text('issue_type').notNull(),
+    category: text('category').notNull(),
+    severity: auditIssueSeverityEnum('severity').notNull(),
+    pageUrl: text('page_url'),
+    description: text('description').notNull(),
+    whyItMatters: text('why_it_matters'),
+    recommendedFix: text('recommended_fix'),
+    priority: text('priority'),
+    difficulty: text('difficulty'),
+    impact: text('impact'),
+    status: auditIssueStatusEnum('status').notNull().default('open'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('idx_audit_issues_audit').on(table.auditId)]
+);
+
+export const auditBrokenLinks = pgTable(
+  'audit_broken_links',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    auditId: uuid('audit_id')
+      .notNull()
+      .references(() => websiteAudits.id, { onDelete: 'cascade' }),
+    sourcePageUrl: text('source_page_url').notNull(),
+    brokenUrl: text('broken_url').notNull(),
+    statusCode: integer('status_code'),
+    linkType: text('link_type').notNull(),
+    recommendedFix: text('recommended_fix'),
+  },
+  (table) => [index('idx_audit_broken_links_audit').on(table.auditId)]
+);

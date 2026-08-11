@@ -265,6 +265,17 @@ export const api = {
 
   crmDashboard: () => request<CrmDashboard>('/tenant/crm/dashboard'),
   crmXero: () => request<CrmXeroResult>('/tenant/crm/xero'),
+
+  // --- Website Audits ---------------------------------------------------
+  audits: (filters: { contactId?: string; websiteUrl?: string } = {}) =>
+    request<{ audits: Audit[] }>(`/tenant/audits?${toQueryString(filters)}`),
+  audit: (id: string) => request<{ audit: AuditDetail }>(`/tenant/audits/${id}`),
+  runAudit: (data: { websiteUrl: string; label?: string; contactId?: string }) =>
+    request<{ audit: AuditDetail }>('/tenant/audits', { method: 'POST', body: JSON.stringify(data) }),
+  deleteAudit: (id: string) => request<{ ok: true }>(`/tenant/audits/${id}`, { method: 'DELETE' }),
+  updateAuditIssueStatus: (auditId: string, issueId: string, status: AuditIssue['status']) =>
+    request<{ issue: AuditIssue }>(`/tenant/audits/${auditId}/issues/${issueId}`, { method: 'PUT', body: JSON.stringify({ status }) }),
+  auditPdfUrl: (id: string, mode: 'inline' | 'download' = 'inline') => `/api/tenant/audits/${id}/pdf${mode === 'download' ? '?mode=download' : ''}`,
 };
 
 export type SubscriptionPlan = {
@@ -564,3 +575,89 @@ export type CrmXeroResult =
       overdueCount: number;
       invoices: { id: string; number: string; contact: string; amountDueCents: number; totalCents: number; dueDate: string | null; status: string; overdue: boolean }[];
     };
+
+// --- Website Audits ------------------------------------------------------
+
+export type AuditStatus = 'running' | 'completed' | 'failed';
+
+export type Audit = {
+  id: string;
+  tenantId: string;
+  contactId: string | null;
+  websiteUrl: string;
+  label: string | null;
+  status: AuditStatus;
+  overallScore: number | null;
+  technicalScore: number | null;
+  metadataScore: number | null;
+  contentScore: number | null;
+  accessibilityScore: number | null;
+  linkHealthScore: number | null;
+  pagesCrawled: number;
+  linksChecked: number;
+  criticalIssueCount: number;
+  warningIssueCount: number;
+  passedCheckCount: number;
+  brokenLinkCount: number;
+  auditedBy: string | null;
+  errorMessage: string | null;
+  createdAt: string;
+  completedAt: string | null;
+};
+
+export type AuditCrawledPage = {
+  id: string;
+  auditId: string;
+  pageUrl: string;
+  statusCode: number | null;
+  finalUrl: string | null;
+  title: string | null;
+  metaDescription: string | null;
+  h1: string | null;
+  h2Count: number;
+  wordCount: number;
+  imageCount: number;
+  missingAltCount: number;
+  internalLinksCount: number;
+  externalLinksCount: number;
+  redirectsCount: number;
+  hasHttps: boolean;
+  hasCanonical: boolean;
+  hasViewport: boolean;
+};
+
+export type AuditIssue = {
+  id: string;
+  auditId: string;
+  issueType: string;
+  category: string;
+  severity: 'critical' | 'warning' | 'minor';
+  pageUrl: string | null;
+  description: string;
+  whyItMatters: string | null;
+  recommendedFix: string | null;
+  priority: string | null;
+  difficulty: string | null;
+  impact: string | null;
+  status: 'open' | 'fixed' | 'ignored';
+  createdAt: string;
+};
+
+export type AuditBrokenLink = {
+  id: string;
+  auditId: string;
+  sourcePageUrl: string;
+  brokenUrl: string;
+  statusCode: number | null;
+  linkType: 'internal' | 'external';
+  recommendedFix: string | null;
+};
+
+export type AuditDetail = Audit & {
+  pages: AuditCrawledPage[];
+  issues: AuditIssue[];
+  brokenLinks: AuditBrokenLink[];
+  contact: CrmContact | null;
+  auditedByName: string | null;
+  previousAudits: { id: string; overallScore: number | null; status: AuditStatus; createdAt: string }[];
+};

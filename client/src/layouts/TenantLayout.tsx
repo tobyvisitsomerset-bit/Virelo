@@ -60,6 +60,7 @@ function TenantLayoutInner() {
   const [integrations, setIntegrations] = useState<IntegrationStatus[]>([]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ dashboard: true, toolkit: true, manage: true, activity: true });
   const crmEnabled = useModuleEnabled('crm');
+  const auditsEnabled = useModuleEnabled('website_audits');
 
   // A platform_owner only ever reaches this layout while in an active
   // Support Mode session (see App.tsx's RouteGuard) — treat them as
@@ -110,6 +111,7 @@ function TenantLayoutInner() {
       label: 'Manage',
       items: [
         ...(crmEnabled ? [{ to: '/tenant/crm', label: 'CRM', icon: <CrmIcon /> }] : []),
+        ...(auditsEnabled ? [{ to: '/tenant/audits', label: 'Website Audits', icon: <AuditIcon /> }] : []),
         { to: '/tenant/integrations', label: 'Integrations', icon: <PlugIcon /> },
         { to: '/tenant/modules', label: 'App Store', icon: <GridIcon /> },
         { to: '/tenant/users', label: 'Users', icon: <UsersIcon /> },

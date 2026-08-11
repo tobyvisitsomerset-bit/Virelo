@@ -40,6 +40,9 @@ import CrmRenewals from './pages/crm/CrmRenewals.tsx';
 import CrmTasks from './pages/crm/CrmTasks.tsx';
 import CrmSettings from './pages/crm/CrmSettings.tsx';
 import CrmXero from './pages/crm/CrmXero.tsx';
+import AuditsDashboard from './pages/audits/AuditsDashboard.tsx';
+import AuditRun from './pages/audits/AuditRun.tsx';
+import AuditDetail from './pages/audits/AuditDetail.tsx';
 
 export default function App() {
   return (
@@ -95,6 +98,11 @@ export default function App() {
             <Route path="tasks" element={<CrmTasks />} />
             <Route path="settings" element={<CrmSettings />} />
             <Route path="xero" element={<CrmXero />} />
+          </Route>
+          <Route path="audits" element={<RequireModule moduleKey="website_audits" />}>
+            <Route index element={<AuditsDashboard />} />
+            <Route path="new" element={<AuditRun />} />
+            <Route path=":auditId" element={<AuditDetail />} />
           </Route>
         </Route>
       </Route>

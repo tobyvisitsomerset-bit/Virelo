@@ -10,6 +10,7 @@ import modulesRouter from './modules.js';
 import billingRouter from './billing.js';
 import dashboardPreferencesRouter from './dashboardPreferences.js';
 import crmRouter from './crm/index.js';
+import auditsRouter from './audits.js';
 
 // Sub-routers are added here as each build phase lands. Auth + role +
 // tenant-scope gating is applied once, at the mount point in index.ts, not
@@ -26,5 +27,6 @@ router.use('/modules', modulesRouter);
 router.use('/billing', billingRouter);
 router.use('/dashboard-preferences', dashboardPreferencesRouter);
 router.use('/crm', crmRouter);
+router.use('/audits', auditsRouter);
 
 export default router;

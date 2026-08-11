@@ -41,14 +41,15 @@ export async function setModuleEnabled(tenantId: string, moduleId: string, enabl
 export async function seedModuleCatalog() {
   // 'available' modules can be toggled on/off by a tenant today (the
   // toggle is disabled in the UI for 'planned' ones) — Toolkit, Analytics,
-  // and CRM have real pages behind them; the rest are still placeholders.
+  // CRM, and Website Audits have real pages behind them; the rest are
+  // still placeholders.
   const seedModules = [
     { key: 'toolkit', name: 'Digital Toolkit', description: 'Audits, listings, and content management.', icon: 'audit', sortOrder: 1, status: 'available' as const },
     { key: 'analytics', name: 'Analytics', description: 'Traffic, engagement, and performance reporting.', icon: 'analytics', sortOrder: 2, status: 'available' as const },
     { key: 'crm', name: 'CRM', description: 'Contacts, invoicing, and renewals.', icon: 'crm', sortOrder: 3, status: 'available' as const },
     { key: 'ai_assistants', name: 'AI Assistants', description: 'AI-assisted content and reporting tools.', icon: 'ai', sortOrder: 4, status: 'planned' as const },
     { key: 'cms', name: 'Content Management', description: 'Manage website content and pages.', icon: 'website', sortOrder: 5, status: 'planned' as const },
-    { key: 'website_audits', name: 'Website Audits', description: 'Structured website and content audits.', icon: 'audit', sortOrder: 6, status: 'planned' as const },
+    { key: 'website_audits', name: 'Website Audits', description: 'Structured website and content audits.', icon: 'audit', sortOrder: 6, status: 'available' as const },
     { key: 'reporting', name: 'Reporting', description: 'Cross-module reporting and dashboards.', icon: 'analytics', sortOrder: 7, status: 'planned' as const },
   ];
 
