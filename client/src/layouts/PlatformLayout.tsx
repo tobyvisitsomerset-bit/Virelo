@@ -3,7 +3,6 @@ import { Logo } from '../components/Logo.tsx';
 import { useAuth } from '../lib/auth.tsx';
 
 const navSections: { label: string; to: string }[] = [
-  { label: 'Access requests', to: '/platform/access-requests' },
   { label: 'Tenants', to: '/platform/tenants' },
   { label: 'Support sessions', to: '/platform/support-sessions' },
   { label: 'Activity logs', to: '/platform/activity-logs' },

@@ -41,9 +41,9 @@ export default function Contact() {
 
       <section className="bg-ink-50 py-24">
         <Container className="mx-auto flex max-w-2xl flex-col items-center gap-6 text-center">
-          <SectionHeading eyebrow="Ready to move forward?" title="Start with a Request Access submission" subtitle="Tell us about your business and our team will review your request directly." />
-          <Button to="/request-access" size="lg">
-            Request access
+          <SectionHeading eyebrow="Ready to move forward?" title="Create your account in minutes" subtitle="Sign up and start using Virelo right away — no approval, no waiting." />
+          <Button to="/signup" size="lg">
+            Sign up
           </Button>
         </Container>
       </section>

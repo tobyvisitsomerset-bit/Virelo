@@ -10,11 +10,10 @@ import Pricing from './pages/public/Pricing.tsx';
 import About from './pages/public/About.tsx';
 import Contact from './pages/public/Contact.tsx';
 import Faq from './pages/public/Faq.tsx';
-import RequestAccess from './pages/public/RequestAccess.tsx';
+import SignUp from './pages/public/SignUp.tsx';
 import Login from './pages/public/Login.tsx';
 import InvitationAccept from './pages/public/InvitationAccept.tsx';
 import NotFound from './pages/public/NotFound.tsx';
-import AccessRequests from './pages/platform/AccessRequests.tsx';
 import Tenants from './pages/platform/Tenants.tsx';
 import PlatformSupportSessions from './pages/platform/SupportSessions.tsx';
 import PlatformActivityLogs from './pages/platform/ActivityLogs.tsx';
@@ -57,7 +56,7 @@ export default function App() {
         <Route path="about" element={<About />} />
         <Route path="contact" element={<Contact />} />
         <Route path="faq" element={<Faq />} />
-        <Route path="request-access" element={<RequestAccess />} />
+        <Route path="signup" element={<SignUp />} />
         <Route path="login" element={<Login />} />
         <Route path="invite/:token" element={<InvitationAccept />} />
         <Route path="*" element={<NotFound />} />
@@ -65,8 +64,7 @@ export default function App() {
 
       <Route element={<RouteGuard allowedRoles={['platform_owner']} />}>
         <Route path="platform" element={<PlatformLayout />}>
-          <Route index element={<Navigate to="access-requests" replace />} />
-          <Route path="access-requests" element={<AccessRequests />} />
+          <Route index element={<Navigate to="tenants" replace />} />
           <Route path="tenants" element={<Tenants />} />
           <Route path="support-sessions" element={<PlatformSupportSessions />} />
           <Route path="activity-logs" element={<PlatformActivityLogs />} />

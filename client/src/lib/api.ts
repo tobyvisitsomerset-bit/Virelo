@@ -43,35 +43,14 @@ export type AuthUser = {
   updatedAt: string;
 };
 
-export type AccessRequestInput = {
+export type SignUpInput = {
   companyName: string;
   contactName: string;
   email: string;
+  password: string;
   website?: string;
-  phone?: string;
   industry?: string;
   employeeCount?: string;
-  reason?: string;
-};
-
-export type RequestStatus = 'pending' | 'approved' | 'rejected';
-
-export type AccessRequest = {
-  id: string;
-  companyName: string;
-  contactName: string;
-  email: string;
-  website: string | null;
-  phone: string | null;
-  industry: string | null;
-  employeeCount: string | null;
-  reason: string | null;
-  status: RequestStatus;
-  reviewedBy: string | null;
-  reviewedAt: string | null;
-  rejectionReason: string | null;
-  createdTenantId: string | null;
-  createdAt: string;
 };
 
 export type TenantStatus = 'pending_setup' | 'active' | 'suspended';
@@ -84,7 +63,6 @@ export type Tenant = {
   industry: string | null;
   website: string | null;
   employeeCount: string | null;
-  accessRequestId: string | null;
   suspendedAt: string | null;
   suspendedReason: string | null;
   createdAt: string;
@@ -148,8 +126,7 @@ export const api = {
     }),
   logout: () => request<{ ok: true }>('/public/auth/logout', { method: 'POST' }),
 
-  submitAccessRequest: (data: AccessRequestInput) =>
-    request<{ ok: true }>('/public/request-access', { method: 'POST', body: JSON.stringify(data) }),
+  signUp: (data: SignUpInput) => request<{ ok: true; user: AuthUser }>('/public/signup', { method: 'POST', body: JSON.stringify(data) }),
 
   verifyInvitation: (token: string) => request<{ invitation: InvitationPreview }>(`/public/invitations/${token}/verify`),
   acceptInvitation: (token: string, password: string) =>
@@ -159,12 +136,6 @@ export const api = {
     }),
 
   // --- Platform admin ----------------------------------------------------
-  listAccessRequests: (status?: RequestStatus) =>
-    request<{ requests: AccessRequest[] }>(`/platform/access-requests${status ? `?status=${status}` : ''}`),
-  approveAccessRequest: (id: string) => request<{ ok: true; tenant: Tenant }>(`/platform/access-requests/${id}/approve`, { method: 'POST' }),
-  rejectAccessRequest: (id: string, reason?: string) =>
-    request<{ ok: true }>(`/platform/access-requests/${id}/reject`, { method: 'POST', body: JSON.stringify({ reason }) }),
-
   listTenants: () => request<{ tenants: Tenant[] }>('/platform/tenants'),
   deleteTenant: (id: string) => request<{ ok: true }>(`/platform/tenants/${id}`, { method: 'DELETE' }),
 

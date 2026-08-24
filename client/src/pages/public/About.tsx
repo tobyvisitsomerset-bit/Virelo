@@ -7,7 +7,7 @@ const values = [
   {
     icon: ShieldIcon,
     title: 'Trust by design',
-    body: 'No public sign-up, no unrestricted impersonation. Every business is reviewed, every action is auditable.',
+    body: 'Every business gets its own isolated tenant, and every action — including platform support access — is logged and auditable.',
   },
   {
     icon: PuzzleIcon,
@@ -70,8 +70,8 @@ export default function About() {
       <section className="py-24">
         <Container className="flex flex-col items-center gap-6 text-center">
           <h2 className="max-w-xl text-3xl font-bold tracking-tight text-ink-900">Want to see if Virelo is a fit for your business?</h2>
-          <Button to="/request-access" size="lg">
-            Request access
+          <Button to="/signup" size="lg">
+            Sign up
           </Button>
         </Container>
       </section>

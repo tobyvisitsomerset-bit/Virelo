@@ -31,8 +31,8 @@ export default function Faq() {
             <Button to="/contact" variant="ghost" size="md">
               Contact us
             </Button>
-            <Button to="/request-access" size="md">
-              Request access
+            <Button to="/signup" size="md">
+              Sign up
             </Button>
           </div>
         </Container>

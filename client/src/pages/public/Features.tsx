@@ -107,13 +107,14 @@ export default function Features() {
         <Container className="grid items-center gap-16 lg:grid-cols-2">
           <ScreenshotPlaceholder label="Platform admin dashboard" />
           <div className="flex flex-col gap-6">
-            <SectionHeading align="left" eyebrow="Built for platform owners" title="Approve, provision, and support every organisation from one dashboard" />
+            <SectionHeading align="left" eyebrow="Built for platform owners" title="Oversee, provision, and support every organisation from one dashboard" />
             <p className="text-ink-500">
-              Review Request Access submissions, create tenants, invite administrators, and step into Support Mode when
-              a business needs help — all logged, all auditable.
+              Businesses sign themselves up and start working immediately — no approval queue to manage. See every
+              tenant, invite administrators, and step into Support Mode when a business needs help — all logged, all
+              auditable.
             </p>
-            <Button to="/request-access" size="md" className="w-fit">
-              Request access
+            <Button to="/signup" size="md" className="w-fit">
+              Sign up
               <ArrowRightIcon className="h-4 w-4" />
             </Button>
           </div>

@@ -11,7 +11,7 @@ export type PricingPlan = {
   cta?: string;
 };
 
-export function PricingCard({ name, price, period = '/month', description, features, highlighted, cta = 'Request access' }: PricingPlan) {
+export function PricingCard({ name, price, period = '/month', description, features, highlighted, cta = 'Sign up' }: PricingPlan) {
   return (
     <div
       className={`flex flex-col rounded-2xl border p-8 ${
@@ -39,7 +39,7 @@ export function PricingCard({ name, price, period = '/month', description, featu
         ))}
       </ul>
 
-      <Button to="/request-access" variant={highlighted ? 'primary' : 'secondary'} size="md" className="mt-8 w-full">
+      <Button to="/signup" variant={highlighted ? 'primary' : 'secondary'} size="md" className="mt-8 w-full">
         {cta}
       </Button>
     </div>

@@ -318,14 +318,14 @@ export const pricingPlans: PricingPlan[] = [
 
 export const faqEntries: FaqEntry[] = [
   {
-    question: 'How does Request Access work?',
+    question: 'How do I sign up?',
     answer:
-      'Submit the Request Access form with your company details. Our team reviews every request and either approves or rejects it — there is no public self-registration anywhere on Virelo.',
+      'Create your account directly from the sign-up page with your company name, your name, email and a password. Your organisation is created and made active immediately — no approval, no waiting.',
   },
   {
-    question: 'What happens after my request is approved?',
+    question: 'What happens after I sign up?',
     answer:
-      'We create your organisation and send your administrator an invitation by email. Once activated, your admin can invite the rest of your team and walk through a guided setup.',
+      "You're signed in straight away as your organisation's administrator. From there you can invite the rest of your team and walk through a guided setup.",
   },
   {
     question: 'Can I control what each team member can see?',
@@ -353,6 +353,6 @@ export const faqEntries: FaqEntry[] = [
   },
   {
     question: 'Do you offer a free trial?',
-    answer: 'New organisations begin in a trial period as part of onboarding. Talk to us via Request Access for current trial terms.',
+    answer: "There's no trial period to worry about — signing up gives your organisation full access right away, for as long as you need it.",
   },
 ];

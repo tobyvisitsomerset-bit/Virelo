@@ -94,8 +94,8 @@ export function MarketingHealthCheck() {
             )}
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button to="/request-access" size="md">
-                Request access
+              <Button to="/signup" size="md">
+                Sign up
               </Button>
               <p className="text-xs text-ink-400">
                 Want a deeper, expert-level review of your whole strategy? Our Red Team review module goes further — available once you&rsquo;re onboard.

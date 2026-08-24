@@ -39,8 +39,8 @@ export function PublicLayout() {
             <Button to="/login" variant="ghost" size="md">
               Log in
             </Button>
-            <Button to="/request-access" variant="primary" size="md">
-              Request access
+            <Button to="/signup" variant="primary" size="md">
+              Sign up
             </Button>
           </div>
 
@@ -75,8 +75,8 @@ export function PublicLayout() {
                 <Button to="/login" variant="ghost" size="md">
                   Log in
                 </Button>
-                <Button to="/request-access" variant="primary" size="md">
-                  Request access
+                <Button to="/signup" variant="primary" size="md">
+                  Sign up
                 </Button>
               </div>
             </Container>
@@ -102,7 +102,7 @@ export function PublicLayout() {
             <ul className="mt-4 space-y-2.5 text-sm">
               <li><Link to="/features" className="hover:text-white">Features</Link></li>
               <li><Link to="/pricing" className="hover:text-white">Pricing</Link></li>
-              <li><Link to="/request-access" className="hover:text-white">Request access</Link></li>
+              <li><Link to="/signup" className="hover:text-white">Sign up</Link></li>
             </ul>
           </div>
 
@@ -119,7 +119,7 @@ export function PublicLayout() {
             <h4 className="text-sm font-semibold text-white">Account</h4>
             <ul className="mt-4 space-y-2.5 text-sm">
               <li><Link to="/login" className="hover:text-white">Log in</Link></li>
-              <li><Link to="/request-access" className="hover:text-white">Request access</Link></li>
+              <li><Link to="/signup" className="hover:text-white">Sign up</Link></li>
             </ul>
           </div>
         </Container>

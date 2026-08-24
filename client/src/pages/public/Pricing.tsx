@@ -4,7 +4,7 @@ import { PricingCard } from '../../components/PricingCard.tsx';
 import { FaqAccordion } from '../../components/FaqAccordion.tsx';
 import { pricingPlans, faqEntries } from '../../content/marketing.ts';
 
-const pricingFaqs = faqEntries.filter((entry) => ['Can I change plans later?', 'Do you offer a free trial?', 'How does Request Access work?'].includes(entry.question));
+const pricingFaqs = faqEntries.filter((entry) => ['Can I change plans later?', 'Do you offer a free trial?', 'How do I sign up?'].includes(entry.question));
 
 export default function Pricing() {
   return (
@@ -18,7 +18,7 @@ export default function Pricing() {
             Plans that grow with your business
           </h1>
           <p className="max-w-xl text-lg text-ink-300">
-            Every plan begins with a Request Access review, so pricing reflects what your organisation actually needs.
+            Sign up in minutes and get started right away — pick the plan that fits, no review required.
           </p>
         </Container>
       </section>

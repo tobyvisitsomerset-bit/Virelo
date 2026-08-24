@@ -14,7 +14,6 @@ import {
   index,
   uniqueIndex,
   check,
-  type AnyPgColumn,
 } from 'drizzle-orm/pg-core';
 
 // ---------------------------------------------------------------------------
@@ -24,7 +23,6 @@ import {
 export const userRoleEnum = pgEnum('user_role', ['platform_owner', 'tenant_admin', 'tenant_user']);
 export const userStatusEnum = pgEnum('user_status', ['invited', 'active', 'suspended']);
 export const tenantStatusEnum = pgEnum('tenant_status', ['pending_setup', 'active', 'suspended']);
-export const requestStatusEnum = pgEnum('request_status', ['pending', 'approved', 'rejected']);
 export const invitationStatusEnum = pgEnum('invitation_status', ['pending', 'accepted', 'expired', 'revoked']);
 export const supportSessionStatusEnum = pgEnum('support_session_status', ['active', 'ended']);
 export const integrationStatusEnum = pgEnum('integration_status', ['not_connected', 'connected', 'error', 'disabled']);
@@ -62,10 +60,6 @@ export const tenants = pgTable('tenants', {
   industry: text('industry'),
   website: text('website'),
   employeeCount: text('employee_count'),
-  // Forward reference to access_requests (declared further down this file) —
-  // the explicit AnyPgColumn return type is required by drizzle-orm to break
-  // the circular type-inference between tenants <-> access_requests <-> users.
-  accessRequestId: uuid('access_request_id').references((): AnyPgColumn => accessRequests.id, { onDelete: 'set null' }),
   suspendedAt: timestamp('suspended_at', { withTimezone: true }),
   suspendedReason: text('suspended_reason'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -95,32 +89,6 @@ export const users = pgTable(
       sql`(${table.role} = 'platform_owner' AND ${table.tenantId} IS NULL) OR (${table.role} IN ('tenant_admin', 'tenant_user') AND ${table.tenantId} IS NOT NULL)`
     ),
   ]
-);
-
-// ---------------------------------------------------------------------------
-// Request-access review queue
-// ---------------------------------------------------------------------------
-
-export const accessRequests = pgTable(
-  'access_requests',
-  {
-    id: uuid('id').primaryKey().defaultRandom(),
-    companyName: text('company_name').notNull(),
-    contactName: text('contact_name').notNull(),
-    email: text('email').notNull(),
-    website: text('website'),
-    phone: text('phone'),
-    industry: text('industry'),
-    employeeCount: text('employee_count'),
-    reason: text('reason'),
-    status: requestStatusEnum('status').notNull().default('pending'),
-    reviewedBy: uuid('reviewed_by').references(() => users.id, { onDelete: 'set null' }),
-    reviewedAt: timestamp('reviewed_at', { withTimezone: true }),
-    rejectionReason: text('rejection_reason'),
-    createdTenantId: uuid('created_tenant_id').references(() => tenants.id, { onDelete: 'set null' }),
-    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-  },
-  (table) => [index('idx_access_requests_status').on(table.status)]
 );
 
 // ---------------------------------------------------------------------------

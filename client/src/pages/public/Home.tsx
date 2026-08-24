@@ -92,7 +92,7 @@ export default function Home() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(228,35,19,0.25),transparent_55%)]" />
         <Container className="relative flex flex-col items-center gap-8 py-24 text-center sm:py-32">
           <span className="rounded-full border border-ink-700 bg-ink-800 px-4 py-1.5 text-xs font-medium text-ink-200">
-            Now accepting new businesses by invitation
+            Now accepting new businesses
           </span>
           <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-6xl">
             Save Time. Reduce Costs. <span className="text-brand-500">Grow Faster.</span>
@@ -117,15 +117,15 @@ export default function Home() {
           </ul>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Button to="/request-access" size="lg">
-              Request access
+            <Button to="/signup" size="lg">
+              Sign up
               <ArrowRightIcon className="h-4 w-4" />
             </Button>
             <Button href="#savings-calculator" variant="ghost" size="lg" className="border-ink-700 text-white hover:bg-ink-800">
               Calculate your savings
             </Button>
           </div>
-          <p className="text-xs text-ink-500">No self-serve signup — every business is reviewed before onboarding.</p>
+          <p className="text-xs text-ink-500">Sign up in minutes — no approval, no card required.</p>
         </Container>
         <Container className="relative pb-24">
           <ScreenshotPlaceholder label="Virelo platform overview dashboard" />
@@ -371,7 +371,7 @@ export default function Home() {
           <SectionHeading
             eyebrow="Simple pricing"
             title="Plans that pay for themselves"
-            subtitle="Every plan starts with a Request Access review — see the full breakdown on the pricing page."
+            subtitle="Sign up and get started instantly — see the full breakdown on the pricing page."
           />
           <div className="grid w-full gap-6 lg:grid-cols-3">
             {pricingPlans.map((plan) => (
@@ -410,8 +410,8 @@ export default function Home() {
           <p className="max-w-lg text-ink-300">
             Tell us about your business and we&rsquo;ll show you how Virelo can save your team time and money.
           </p>
-          <Button to="/request-access" size="lg">
-            Request access
+          <Button to="/signup" size="lg">
+            Sign up
             <ArrowRightIcon className="h-4 w-4" />
           </Button>
         </Container>

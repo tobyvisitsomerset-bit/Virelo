@@ -1,8 +1,9 @@
 import { desc, eq } from 'drizzle-orm';
 import { db } from '../db/client.js';
-import { accessRequests, onboardingProgress, tenants } from '../db/schema.js';
+import { onboardingProgress, tenants, users } from '../db/schema.js';
 import { ensureUniqueSlug } from '../utils/slug.js';
-import { createUserInvitation } from './invitationService.js';
+import { EmailInUseError } from './invitationService.js';
+import { hashPassword } from '../utils/password.js';
 import { logActivity } from './activityLogService.js';
 
 export async function listTenants() {
@@ -44,57 +45,69 @@ export async function deleteTenant(tenantId: string): Promise<boolean> {
   return Boolean(row);
 }
 
-// The core of the approval flow: turns a pending access request into a
-// tenant, its first Tenant Admin (invited, not yet activated), and an
-// onboarding_progress row — all in one transaction so a partial failure
-// can never leave an access request "approved" without a working tenant.
-export async function createTenantFromAccessRequest(accessRequestId: string, platformOwnerId: string) {
-  return db.transaction(async (tx) => {
-    const [request] = await tx.select().from(accessRequests).where(eq(accessRequests.id, accessRequestId));
-    if (!request || request.status !== 'pending') return null;
+export type SignUpInput = {
+  companyName: string;
+  contactName: string;
+  email: string;
+  password: string;
+  industry?: string | null;
+  website?: string | null;
+  employeeCount?: string | null;
+};
 
-    const slug = await ensureUniqueSlug(request.companyName);
+// Self-serve signup: creates the tenant, its founding Tenant Admin, and an
+// onboarding_progress row in one transaction, all immediately active — no
+// invitation round-trip and no Platform Owner review, unlike the old
+// request-access flow this replaced. adminActivatedAt is stamped right away
+// since the signing-up user sets their own password on the spot rather than
+// accepting an emailed invite later.
+export async function signUpTenant(input: SignUpInput) {
+  const normalizedEmail = input.email.trim().toLowerCase();
+
+  return db.transaction(async (tx) => {
+    const [existing] = await tx.select({ id: users.id }).from(users).where(eq(users.email, normalizedEmail));
+    if (existing) throw new EmailInUseError(normalizedEmail);
+
+    const slug = await ensureUniqueSlug(input.companyName);
 
     const [tenant] = await tx
       .insert(tenants)
       .values({
-        name: request.companyName,
+        name: input.companyName.trim(),
         slug,
-        industry: request.industry,
-        website: request.website,
-        employeeCount: request.employeeCount,
-        accessRequestId: request.id,
+        industry: input.industry?.trim() || null,
+        website: input.website?.trim() || null,
+        employeeCount: input.employeeCount?.trim() || null,
+        status: 'active',
       })
       .returning();
 
-    await tx.insert(onboardingProgress).values({ tenantId: tenant.id });
+    const [user] = await tx
+      .insert(users)
+      .values({
+        tenantId: tenant.id,
+        email: normalizedEmail,
+        name: input.contactName.trim(),
+        role: 'tenant_admin',
+        status: 'active',
+        passwordHash: hashPassword(input.password),
+      })
+      .returning();
 
-    const { user, invitation, rawToken } = await createUserInvitation(tx, {
-      tenantId: tenant.id,
-      email: request.email,
-      name: request.contactName,
-      role: 'tenant_admin',
-      invitedBy: platformOwnerId,
-    });
-
-    await tx
-      .update(accessRequests)
-      .set({ status: 'approved', reviewedBy: platformOwnerId, reviewedAt: new Date(), createdTenantId: tenant.id })
-      .where(eq(accessRequests.id, request.id));
+    await tx.insert(onboardingProgress).values({ tenantId: tenant.id, adminActivatedAt: new Date() });
 
     await logActivity(
       {
         tenantId: tenant.id,
-        actorUserId: platformOwnerId,
-        actorRole: 'platform_owner',
-        action: 'tenant.created',
+        actorUserId: user.id,
+        actorRole: 'tenant_admin',
+        action: 'tenant.signed_up',
         entityType: 'tenant',
         entityId: tenant.id,
-        metadata: { accessRequestId: request.id },
       },
       tx
     );
 
-    return { tenant, user, invitation, rawToken };
+    return { tenant, user };
   });
 }
